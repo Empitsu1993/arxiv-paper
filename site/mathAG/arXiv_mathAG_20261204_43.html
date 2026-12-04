@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arXiv論文一覧 - math.AG updates on arXiv.org</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .info {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .paper {
+            background-color: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s ease;
+        }
+        .paper:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .paper-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .paper-title a {
+            color: #2980b9;
+            text-decoration: none;
+        }
+        .paper-title a:hover {
+            text-decoration: underline;
+        }
+        .paper-meta {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .paper-author {
+            margin-bottom: 5px;
+        }
+        .paper-date {
+            margin-bottom: 5px;
+        }
+        .paper-link {
+            margin-top: 5px;
+        }
+        .paper-link a {
+            color: #27ae60;
+            text-decoration: none;
+        }
+        .paper-link a:hover {
+            text-decoration: underline;
+        }
+        .paper-summary {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+            color: #555;
+            line-height: 1.8;
+        }
+        .count {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+        .title-list {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .title-list h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .title-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .title-item:last-child {
+            border-bottom: none;
+        }
+        .title-item a {
+            color: #2980b9;
+            text-decoration: none;
+        }
+        .title-item a:hover {
+            text-decoration: underline;
+            color: #3498db;
+        }
+        .title-number {
+            display: inline-block;
+            min-width: 30px;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+        .section-header {
+            background-color: #3498db;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 30px 0 20px 0;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+        .paper {
+            scroll-margin-top: 20px;
+        }
+        .paper.hidden {
+            display: none;
+        }
+        .paper-checkbox {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #495057;
+        }
+        .action-buttons {
+            position: sticky;
+            top: 20px;
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            z-index: 100;
+        }
+        .action-buttons button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background-color 0.3s ease;
+        }
+        .action-buttons button:hover {
+            background-color: #2980b9;
+        }
+        .action-buttons button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .selected-count {
+            display: inline-block;
+            margin-left: 10px;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .paper-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        .label-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .title-label-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>math.AG updates on arXiv.org</h1>
+    
+    <div class="info">
+        <strong>更新日時:</strong> Fri, 04 Dec 2026 15:10:54 +0000<br>
+        <strong>論文数:</strong> 43件
+    </div>
+    
+    <div class="action-buttons">
+        <button onclick="selectAll()">全て選択</button>
+        <button onclick="deselectAll()">全て解除</button>
+        <button onclick="showAll()" id="showAllButton">全て表示</button>
+        <button onclick="showSelectedOnly()" id="showSelectedButton">選択したもののみ表示</button>
+        <span class="selected-count" id="selectedCount">0件選択中</span>
+    </div>
+    
+    <div class="title-list">
+        <h2>📋 論文タイトル一覧</h2>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-1" onchange="updateSelectedCount()">
+            <span class="title-number">1.</span>
+            <a href="#paper-1">Torsion, quadratic refinements and covers in four-dimensional gauge theory II: Crane--Yetter invariants of pointed categories and torsion backgrounds</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-2" onchange="updateSelectedCount()">
+            <span class="title-number">2.</span>
+            <a href="#paper-2">Algebraic surfaces of general type with $p_g=2q-3$</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-3" onchange="updateSelectedCount()">
+            <span class="title-number">3.</span>
+            <a href="#paper-3">Refinements of Bernstein-Kushnirenko estimate after Philippon and Sombra</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-4" onchange="updateSelectedCount()">
+            <span class="title-number">4.</span>
+            <a href="#paper-4">Pythagoras Numbers of Ternary Forms</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-5" onchange="updateSelectedCount()">
+            <span class="title-number">5.</span>
+            <a href="#paper-5">Three-Point Conformal Blocks in Type $A$ via Theta Bases and Laurent Phenomenon Algebras</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-6" onchange="updateSelectedCount()">
+            <span class="title-number">6.</span>
+            <a href="#paper-6">Refined attractor Donaldson--Thomas invariants of local toric del Pezzo surfaces and local $\mathrm{PdP}_2$</a>
+            <span class="title-label-badge" style="background-color: #9b59b6;">del Pezzo</span>
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-7" onchange="updateSelectedCount()">
+            <span class="title-number">7.</span>
+            <a href="#paper-7">On the generalized Franchetta conjecture for double EPW sextics</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-8" onchange="updateSelectedCount()">
+            <span class="title-number">8.</span>
+            <a href="#paper-8">Gizatullin's problem for K3 surfaces in Fano threefolds</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-9" onchange="updateSelectedCount()">
+            <span class="title-number">9.</span>
+            <a href="#paper-9">Refined $b$-conjecture, Hurwitz theory and Hilbert schemes</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-10" onchange="updateSelectedCount()">
+            <span class="title-number">10.</span>
+            <a href="#paper-10">Characterization of uniqueness, stability, and reducibility for stiffness tensors in 2D</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-11" onchange="updateSelectedCount()">
+            <span class="title-number">11.</span>
+            <a href="#paper-11">The $\Gamma_{00}$ conjecture and hyperelliptic Jacobians</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-12" onchange="updateSelectedCount()">
+            <span class="title-number">12.</span>
+            <a href="#paper-12">Exact Realization and Fiber Geometry of Polynomial Neural Networks for $A_n$ and $D_n$ Singularities</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-13" onchange="updateSelectedCount()">
+            <span class="title-number">13.</span>
+            <a href="#paper-13">Rational points on intersections of cubic and quadric hypersurfaces in twenty-eight variables</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-14" onchange="updateSelectedCount()">
+            <span class="title-number">14.</span>
+            <a href="#paper-14">Topological 5d $\mathcal{N} = 2$ Gauge Theory with Surface Operators: From a Surface Unknot Detector, to ECH = HM = HF, and $A_\infty$-n-categories of Knots and Branes</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-15" onchange="updateSelectedCount()">
+            <span class="title-number">15.</span>
+            <a href="#paper-15">Symplectic Configurations on Dolgachev Surfaces and Exotic Four-Manifolds</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-16" onchange="updateSelectedCount()">
+            <span class="title-number">16.</span>
+            <a href="#paper-16">Uniform operator formulas for bases of extended Catalan and Shi arrangements</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-17" onchange="updateSelectedCount()">
+            <span class="title-number">17.</span>
+            <a href="#paper-17">From 5d Coulomb branch to isolated singularities: rank two and three SCFTs</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-18" onchange="updateSelectedCount()">
+            <span class="title-number">18.</span>
+            <a href="#paper-18">Commuting Skew Products and Twisted Rational Maps</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-19" onchange="updateSelectedCount()">
+            <span class="title-number">19.</span>
+            <a href="#paper-19">Rescaling shapes the geometry and dynamics of learning in ReLU networks</a>
+            <span class="title-label-badge" style="background-color: #f1c40f;">model extraction</span>
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-20" onchange="updateSelectedCount()">
+            <span class="title-number">20.</span>
+            <a href="#paper-20">Automorphisms of cubic surfaces without points</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-21" onchange="updateSelectedCount()">
+            <span class="title-number">21.</span>
+            <a href="#paper-21">Irreducible components of moduli spaces of maps to smooth projective toric varieties in genus 0</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-22" onchange="updateSelectedCount()">
+            <span class="title-number">22.</span>
+            <a href="#paper-22">On nefness of the lowest piece of Hodge modules</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-23" onchange="updateSelectedCount()">
+            <span class="title-number">23.</span>
+            <a href="#paper-23">Symmetric and non-symmetric F-conjectures are equivalent</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-24" onchange="updateSelectedCount()">
+            <span class="title-number">24.</span>
+            <a href="#paper-24">The jet schemes of the nilpotent cone of $\mathfrak{gl}_n$ over $\mathbb{F}_\ell$ and analytic properties of the Chevalley map</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-25" onchange="updateSelectedCount()">
+            <span class="title-number">25.</span>
+            <a href="#paper-25">Invertible top form on the Hilbert scheme of a plane in positive characteristic</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-26" onchange="updateSelectedCount()">
+            <span class="title-number">26.</span>
+            <a href="#paper-26">Common Real Secants to Pairs of Real Twisted Cubic Curves</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-27" onchange="updateSelectedCount()">
+            <span class="title-number">27.</span>
+            <a href="#paper-27">Rationality of cohomological descendent series for Quot schemes on surfaces</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-28" onchange="updateSelectedCount()">
+            <span class="title-number">28.</span>
+            <a href="#paper-28">Coincidence Correspondences and Nonlinear Root Geometry</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-29" onchange="updateSelectedCount()">
+            <span class="title-number">29.</span>
+            <a href="#paper-29">Schematic Functorialities of Birational Motivic Homotopy Categories</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-30" onchange="updateSelectedCount()">
+            <span class="title-number">30.</span>
+            <a href="#paper-30">The Hassett-Keel program via $\Theta$-stability</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-31" onchange="updateSelectedCount()">
+            <span class="title-number">31.</span>
+            <a href="#paper-31">Geometrically multiplicative non-archimedean norms</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-32" onchange="updateSelectedCount()">
+            <span class="title-number">32.</span>
+            <a href="#paper-32">An analytic construction of the universal moduli space of $\mathrm{SL}_r(\mathbb C)$-Higgs bundles</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-33" onchange="updateSelectedCount()">
+            <span class="title-number">33.</span>
+            <a href="#paper-33">Stratification of the universal moduli space of $\SL_r(\C)$-Higgs bundles</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-34" onchange="updateSelectedCount()">
+            <span class="title-number">34.</span>
+            <a href="#paper-34">Hyperk\"ahler SYZ conjecture</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-35" onchange="updateSelectedCount()">
+            <span class="title-number">35.</span>
+            <a href="#paper-35">Finite torsion in Hodge--Witt cohomology groups</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-36" onchange="updateSelectedCount()">
+            <span class="title-number">36.</span>
+            <a href="#paper-36">Correspondence between Gravitational Virtual Structure Constants and Gravitational Gromov-Witten Invariants of Projective Calabi-Yau Hypersurfaces</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-37" onchange="updateSelectedCount()">
+            <span class="title-number">37.</span>
+            <a href="#paper-37">Approximation of sections over real curves</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-38" onchange="updateSelectedCount()">
+            <span class="title-number">38.</span>
+            <a href="#paper-38">The saturation number of powers of graded ideals</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-39" onchange="updateSelectedCount()">
+            <span class="title-number">39.</span>
+            <a href="#paper-39">Vanishing of Schubert coefficients in probabilistic polynomial time</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-40" onchange="updateSelectedCount()">
+            <span class="title-number">40.</span>
+            <a href="#paper-40">E-Strings and Four-Manifolds</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-41" onchange="updateSelectedCount()">
+            <span class="title-number">41.</span>
+            <a href="#paper-41">An effective van der Corput-type method in higher dimensions</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-42" onchange="updateSelectedCount()">
+            <span class="title-number">42.</span>
+            <a href="#paper-42">A New Algebraic Algorithm for LWE</a>
+            
+        </div>
+        <div class="title-item">
+            <input type="checkbox" class="title-checkbox" data-paper-id="paper-43" onchange="updateSelectedCount()">
+            <span class="title-number">43.</span>
+            <a href="#paper-43">Progress on the Stable Fields Conjecture</a>
+            
+        </div>
+    </div>
+    
+    <div class="section-header">📄 論文詳細</div>
+    
+    <div class="papers">
+        <div class="paper" id="paper-1">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-1" data-paper-data='{"title": "Torsion, quadratic refinements and covers in four-dimensional gauge theory II: Crane--Yetter invariants of pointed categories and torsion backgrounds", "author": "Louis Hugo Brewis", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.04424", "summary": "arXiv:2612.04424v1 Announce Type: new \nAbstract: For a closed oriented smooth four-manifold given by a Kirby diagram we express the Pontryagin square on $H^2(X;\\mathbb{Z}_N)$, including the classes with non-zero Bockstein, through the linking matrix of the 2-handles. As a consequence, the Crane--Yetter invariant of the pointed ribbon category $\\mathcal{C}(\\mathbb{Z}_N,q)$, in the form given by B\\\"arenz and Barrett, equals the partition function of the $\\mathbb{Z}_N$ two-form gauge theory with discrete theta angle. Together with the closed evaluation of that partition function in Paper I, this proves the factorisation conjecture of B\\\"arenz and Barrett for all cyclic pointed categories and their orthogonal sums, and evaluates the case the conjecture leaves open: if the symmetric centre contains a fermion, its invariant is $|H^1(X;\\mathbb{Z}_g)|$ on manifolds with a Spin-$\\mathbb{Z}_N$ structure and zero on all others. We then explain why only degree two carries weights, and show that degree one couples to degree two through the Bockstein as a background field in the reduced torsion classes. With such a background the vanishing of the theory at degenerate levels becomes a shift: for even intersection form exactly one class of torsion backgrounds gives a non-zero sum.", "number": 1, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#1</span>
+                <a href="https://arxiv.org/abs/2612.04424" target="_blank">Torsion, quadratic refinements and covers in four-dimensional gauge theory II: Crane--Yetter invariants of pointed categories and torsion backgrounds</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Louis Hugo Brewis</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.04424" target="_blank">https://arxiv.org/abs/2612.04424</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                For a closed oriented smooth four-manifold given by a Kirby diagram we express the Pontryagin square on $H^2(X;\mathbb{Z}_N)$, including the classes with non-zero Bockstein, through the linking matrix of the 2-handles. As a consequence, the Crane--Yetter invariant of the pointed ribbon category $\mathcal{C}(\mathbb{Z}_N,q)$, in the form given by B\"arenz and Barrett, equals the partition function of the $\mathbb{Z}_N$ two-form gauge theory with discrete theta angle. Together with the closed evaluation of that partition function in Paper I, this proves the factorisation conjecture of B\"arenz and Barrett for all cyclic pointed categories and their orthogonal sums, and evaluates the case the conjecture leaves open: if the symmetric centre contains a fermion, its invariant is $|H^1(X;\mathbb{Z}_g)|$ on manifolds with a Spin-$\mathbb{Z}_N$ structure and zero on all others. We then explain why only degree two carries weights, and show that degree one couples to degree two through the Bockstein as a background field in the reduced torsion classes. With such a background the vanishing of the theory at degenerate levels becomes a shift: for even intersection form exactly one class of torsion backgrounds gives a non-zero sum.
+            </div>
+        </div>
+        <div class="paper" id="paper-2">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-2" data-paper-data='{"title": "Algebraic surfaces of general type with $p_g=2q-3$", "author": "Jiabin Du, Songbo Ling", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.04806", "summary": "arXiv:2612.04806v1 Announce Type: new \nAbstract: We prove that every minimal surface $S$ of general type with $p_g(S)=2q(S)-3$ and $q(S)\\geq 6$ admits an irrational pencil of genus at least two and satisfies $K_S^2=8\\chi(\\mathcal{O}_S)$. Together with the work of Mendes Lopes and Pardini, we give a complete classification of minimal surfaces of general type with $p_g(S)=2q(S)-3$ and $q(S)\\geq 6$.", "number": 2, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#2</span>
+                <a href="https://arxiv.org/abs/2612.04806" target="_blank">Algebraic surfaces of general type with $p_g=2q-3$</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Jiabin Du, Songbo Ling</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.04806" target="_blank">https://arxiv.org/abs/2612.04806</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove that every minimal surface $S$ of general type with $p_g(S)=2q(S)-3$ and $q(S)\geq 6$ admits an irrational pencil of genus at least two and satisfies $K_S^2=8\chi(\mathcal{O}_S)$. Together with the work of Mendes Lopes and Pardini, we give a complete classification of minimal surfaces of general type with $p_g(S)=2q(S)-3$ and $q(S)\geq 6$.
+            </div>
+        </div>
+        <div class="paper" id="paper-3">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-3" data-paper-data='{"title": "Refinements of Bernstein-Kushnirenko estimate after Philippon and Sombra", "author": "Pinaki Mondal", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05084", "summary": "arXiv:2612.05084v1 Announce Type: new \nAbstract: The Bernstein-Kushnirenko theorem estimates the number of isolated solutions on a torus of generic systems of polynomials in terms of their Newton polytopes. This estimate is not sharp for ``degenerate'' cases, when the system has ``solutions at infinity''. In such cases it may be possible to obtain sharper estimates if more information is available about the solutions at infinity. Philippon and Sombra [2008] considered the case where (a variant of) ``Newton diagram'' of the polynomials along each point on an axis is known and gave a generically sharp estimate in terms of ``mixed integrals''. We discuss two alternative approaches to Philippon and Sombra's problem which lead to two different generalizations of their estimate.", "number": 3, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#3</span>
+                <a href="https://arxiv.org/abs/2612.05084" target="_blank">Refinements of Bernstein-Kushnirenko estimate after Philippon and Sombra</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Pinaki Mondal</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05084" target="_blank">https://arxiv.org/abs/2612.05084</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                The Bernstein-Kushnirenko theorem estimates the number of isolated solutions on a torus of generic systems of polynomials in terms of their Newton polytopes. This estimate is not sharp for ``degenerate'' cases, when the system has ``solutions at infinity''. In such cases it may be possible to obtain sharper estimates if more information is available about the solutions at infinity. Philippon and Sombra [2008] considered the case where (a variant of) ``Newton diagram'' of the polynomials along each point on an axis is known and gave a generically sharp estimate in terms of ``mixed integrals''. We discuss two alternative approaches to Philippon and Sombra's problem which lead to two different generalizations of their estimate.
+            </div>
+        </div>
+        <div class="paper" id="paper-4">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-4" data-paper-data='{"title": "Pythagoras Numbers of Ternary Forms", "author": "Wenqi Zhu, Sizhe Cui, Jingjing Wei, Kai Zou, Ping Nie", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05189", "summary": "arXiv:2612.05189v1 Announce Type: new \nAbstract: Let Sigma_2d be the cone of sums of squares in the space of real ternary forms of degree 2d. We prove that every element of Sigma_2d is a sum of d+1 squares for every d &gt;= 2. Together with Scheiderer's lower bound, this gives py(3,2d) = d+1 for all d &gt;= 2. The proof combines a binary index lemma, proved by a graded matrix factorization, with a Tor calculation for Gorenstein ideals and the boundary-index geometry of the sum-of-squares map. We also prove py(X) = 7 for the smooth model four-fold X = {(x,y) in P^2 x P^3 : x_1 y_1 + x_2 y_2 + x_3 y_3 = 0}.", "number": 4, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#4</span>
+                <a href="https://arxiv.org/abs/2612.05189" target="_blank">Pythagoras Numbers of Ternary Forms</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Wenqi Zhu, Sizhe Cui, Jingjing Wei, Kai Zou, Ping Nie</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05189" target="_blank">https://arxiv.org/abs/2612.05189</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let Sigma_2d be the cone of sums of squares in the space of real ternary forms of degree 2d. We prove that every element of Sigma_2d is a sum of d+1 squares for every d &gt;= 2. Together with Scheiderer's lower bound, this gives py(3,2d) = d+1 for all d &gt;= 2. The proof combines a binary index lemma, proved by a graded matrix factorization, with a Tor calculation for Gorenstein ideals and the boundary-index geometry of the sum-of-squares map. We also prove py(X) = 7 for the smooth model four-fold X = {(x,y) in P^2 x P^3 : x_1 y_1 + x_2 y_2 + x_3 y_3 = 0}.
+            </div>
+        </div>
+        <div class="paper" id="paper-5">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-5" data-paper-data='{"title": "Three-Point Conformal Blocks in Type $A$ via Theta Bases and Laurent Phenomenon Algebras", "author": "Jiarui Fei", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05264", "summary": "arXiv:2612.05264v1 Announce Type: new \nAbstract: For each ordered triple of dominant integral weights of $\\mathrm{SL}_N$, we construct a theta basis of the tensor-invariant space adapted to the three-point conformal-block filtration at every level. We realize the conformal-block algebra as an upper Laurent phenomenon algebra and use its mutation charts in the construction. For $N\\ge3$, these charts identify the locus where all frozen sections are nonzero and the product of a torus with an open subset of the affine half-spin cone as intrinsic mirrors of one another. This comparison gives the theta functions on the conformal-block open set and computes their orders of vanishing along the frozen divisors by tropicalizing Pfaffians multiplied by monomials. For $N\\ge4$, the threshold level, the least level at which a basis vector occurs, is $x-\\min\\{0,y,u\\}$ in three integral affine coordinates on the lattice indexing the basis. For each such $N$ we exhibit weights and a level at which dropping any one of the three resulting inequalities increases the lattice-point count. Gluing the three-point cones along a trivalent graph gives a toric degeneration of Manon's factorization algebra and a lattice-point formula for the dimensions of conformal blocks on stable pointed curves of arbitrary genus.", "number": 5, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#5</span>
+                <a href="https://arxiv.org/abs/2612.05264" target="_blank">Three-Point Conformal Blocks in Type $A$ via Theta Bases and Laurent Phenomenon Algebras</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Jiarui Fei</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05264" target="_blank">https://arxiv.org/abs/2612.05264</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                For each ordered triple of dominant integral weights of $\mathrm{SL}_N$, we construct a theta basis of the tensor-invariant space adapted to the three-point conformal-block filtration at every level. We realize the conformal-block algebra as an upper Laurent phenomenon algebra and use its mutation charts in the construction. For $N\ge3$, these charts identify the locus where all frozen sections are nonzero and the product of a torus with an open subset of the affine half-spin cone as intrinsic mirrors of one another. This comparison gives the theta functions on the conformal-block open set and computes their orders of vanishing along the frozen divisors by tropicalizing Pfaffians multiplied by monomials. For $N\ge4$, the threshold level, the least level at which a basis vector occurs, is $x-\min\{0,y,u\}$ in three integral affine coordinates on the lattice indexing the basis. For each such $N$ we exhibit weights and a level at which dropping any one of the three resulting inequalities increases the lattice-point count. Gluing the three-point cones along a trivalent graph gives a toric degeneration of Manon's factorization algebra and a lattice-point formula for the dimensions of conformal blocks on stable pointed curves of arbitrary genus.
+            </div>
+        </div>
+        <div class="paper" id="paper-6">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-6" data-paper-data='{"title": "Refined attractor Donaldson--Thomas invariants of local toric del Pezzo surfaces and local $\\mathrm{PdP}_2$", "author": "Yexu Xing", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05298", "summary": "arXiv:2612.05298v1 Announce Type: new \nAbstract: For each smooth toric del Pezzo surface $S$, we compute the refined attractor Donaldson--Thomas invariants of a quiver with potential for $\\operatorname{Tot}(K_S)$. They equal $1$ at the vertex simples, $-y^3-b_2(S)y-y^{-1}$ at positive multiples of the all-ones vector, and zero in all other nonzero degrees. For the weak del Pezzo surface $\\mathrm{PdP}_2$, a deformation to the $\\mathrm{dP}_2$ model yields two additional families with invariant $-y$, arising from odd-length nilpotent chains of an oriented two-cycle.", "number": 6, "labels": [{"name": "del Pezzo", "color": "#9b59b6"}]}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#6</span>
+                <a href="https://arxiv.org/abs/2612.05298" target="_blank">Refined attractor Donaldson--Thomas invariants of local toric del Pezzo surfaces and local $\mathrm{PdP}_2$</a>
+            </div>
+            <div class="paper-labels"><span class="label-badge" style="background-color: #9b59b6;">del Pezzo</span></div>
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Yexu Xing</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05298" target="_blank">https://arxiv.org/abs/2612.05298</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                For each smooth toric del Pezzo surface $S$, we compute the refined attractor Donaldson--Thomas invariants of a quiver with potential for $\operatorname{Tot}(K_S)$. They equal $1$ at the vertex simples, $-y^3-b_2(S)y-y^{-1}$ at positive multiples of the all-ones vector, and zero in all other nonzero degrees. For the weak del Pezzo surface $\mathrm{PdP}_2$, a deformation to the $\mathrm{dP}_2$ model yields two additional families with invariant $-y$, arising from odd-length nilpotent chains of an oriented two-cycle.
+            </div>
+        </div>
+        <div class="paper" id="paper-7">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-7" data-paper-data='{"title": "On the generalized Franchetta conjecture for double EPW sextics", "author": "Robert Laterveer", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05309", "summary": "arXiv:2612.05309v1 Announce Type: new \nAbstract: We prove the generalized Franchetta conjecture in codimension 3 and 4 for double EPW sextics. That is, the subgroups of generically defined cycles inside the Chow groups of codimension 3 and 4 inject into cohomology. In particular this provides a new proof of Ferretti's result stating that the Beauville-Voisin conjecture holds true for double EPW sextics of Picard number 1. As a by-product of the argument, we exhibit an explicit generically defined 2-cycle on the square of a very general Gushel-Mukai fourfold that is algebraically trivial but not rationally trivial. This implies that the very general Gushel-Mukai fourfold does not admit a generically defined Chow-K\\\"unneth decomposition that is multiplicative (in the sense of Shen-Vial).", "number": 7, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#7</span>
+                <a href="https://arxiv.org/abs/2612.05309" target="_blank">On the generalized Franchetta conjecture for double EPW sextics</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Robert Laterveer</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05309" target="_blank">https://arxiv.org/abs/2612.05309</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove the generalized Franchetta conjecture in codimension 3 and 4 for double EPW sextics. That is, the subgroups of generically defined cycles inside the Chow groups of codimension 3 and 4 inject into cohomology. In particular this provides a new proof of Ferretti's result stating that the Beauville-Voisin conjecture holds true for double EPW sextics of Picard number 1. As a by-product of the argument, we exhibit an explicit generically defined 2-cycle on the square of a very general Gushel-Mukai fourfold that is algebraically trivial but not rationally trivial. This implies that the very general Gushel-Mukai fourfold does not admit a generically defined Chow-K\"unneth decomposition that is multiplicative (in the sense of Shen-Vial).
+            </div>
+        </div>
+        <div class="paper" id="paper-8">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-8" data-paper-data='{"title": "Gizatullin's problem for K3 surfaces in Fano threefolds", "author": "Michela Artebani, Alice Garbagnati, Daniela Paiva", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06104", "summary": "arXiv:2612.06104v1 Announce Type: new \nAbstract: We formulate and study a version of Gizatullin's problem for anticanonical K3 surfaces in Fano threefolds: given a smooth K3 surface $S \\in |-K_Y|$, we ask which automorphisms of $S$ are induced by birational self-maps of the ambient threefold $Y$. We first describe three geometric settings in which involutions of anticanonical K3 surfaces arise from birational involutions of weak Fano threefolds, namely hyperelliptic anticanonical models, conic bundles, and del Pezzo fibrations of degree one or two. We then study blow-ups of Fano threefolds along curves contained in anticanonical K3 sections and use the volume-preserving Sarkisov program to obtain numerical restrictions on curves that can initiate such birational transformations. As a consequence, when $Y$ has Picard number one and $S$ has Picard number two, we prove that non-regular birational self-maps of $Y$ inducing automorphisms of $S$ can occur for only finitely many Picard lattices of $S$. Finally, we give a complete analysis for Aut-general K3 surfaces of Picard number two embedded in $\\mathbb{P}^4$ as complete intersections of a quadric and a cubic. Viewing these surfaces as anticanonical sections of three different Fano threefolds, we determine, in terms of the discriminant of their Picard lattice, when their automorphism groups are induced by birational transformations of each ambient threefold.", "number": 8, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#8</span>
+                <a href="https://arxiv.org/abs/2612.06104" target="_blank">Gizatullin's problem for K3 surfaces in Fano threefolds</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Michela Artebani, Alice Garbagnati, Daniela Paiva</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06104" target="_blank">https://arxiv.org/abs/2612.06104</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We formulate and study a version of Gizatullin's problem for anticanonical K3 surfaces in Fano threefolds: given a smooth K3 surface $S \in |-K_Y|$, we ask which automorphisms of $S$ are induced by birational self-maps of the ambient threefold $Y$. We first describe three geometric settings in which involutions of anticanonical K3 surfaces arise from birational involutions of weak Fano threefolds, namely hyperelliptic anticanonical models, conic bundles, and del Pezzo fibrations of degree one or two. We then study blow-ups of Fano threefolds along curves contained in anticanonical K3 sections and use the volume-preserving Sarkisov program to obtain numerical restrictions on curves that can initiate such birational transformations. As a consequence, when $Y$ has Picard number one and $S$ has Picard number two, we prove that non-regular birational self-maps of $Y$ inducing automorphisms of $S$ can occur for only finitely many Picard lattices of $S$. Finally, we give a complete analysis for Aut-general K3 surfaces of Picard number two embedded in $\mathbb{P}^4$ as complete intersections of a quadric and a cubic. Viewing these surfaces as anticanonical sections of three different Fano threefolds, we determine, in terms of the discriminant of their Picard lattice, when their automorphism groups are induced by birational transformations of each ambient threefold.
+            </div>
+        </div>
+        <div class="paper" id="paper-9">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-9" data-paper-data='{"title": "Refined $b$-conjecture, Hurwitz theory and Hilbert schemes", "author": "Sergey Mozgovoy", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06115", "summary": "arXiv:2612.06115v1 Announce Type: new \nAbstract: We study the equivariant intersection theory of Hilbert schemes of points on the affine plane and its connections with Jack symmetric functions and Hurwitz theory. We formulate two-parameter positivity conjectures for cup-product coefficients and connected correlators, and prove their integrality. We show that our conjectures are refinements of the matching--Jack and $b$-conjectures. We also realize weighted $b$-Hurwitz numbers as matrix coefficients of tautological cup-product operators.", "number": 9, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#9</span>
+                <a href="https://arxiv.org/abs/2612.06115" target="_blank">Refined $b$-conjecture, Hurwitz theory and Hilbert schemes</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Sergey Mozgovoy</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06115" target="_blank">https://arxiv.org/abs/2612.06115</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study the equivariant intersection theory of Hilbert schemes of points on the affine plane and its connections with Jack symmetric functions and Hurwitz theory. We formulate two-parameter positivity conjectures for cup-product coefficients and connected correlators, and prove their integrality. We show that our conjectures are refinements of the matching--Jack and $b$-conjectures. We also realize weighted $b$-Hurwitz numbers as matrix coefficients of tautological cup-product operators.
+            </div>
+        </div>
+        <div class="paper" id="paper-10">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-10" data-paper-data='{"title": "Characterization of uniqueness, stability, and reducibility for stiffness tensors in 2D", "author": "Antonio Cocan, Maarten V. de Hoop, Joonas Ilmavirta, Matti Lassas, Anthony V\\'arilly-Alvarado", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06146", "summary": "arXiv:2612.06146v1 Announce Type: new \nAbstract: We study the recovery of a two-dimensional stiffness tensor from its slowness surface. A cubic polynomial characterizes tensors admitting two perpendicular reflection symmetries, known as orthotropic tensors. For positive-definite tensors, slowness polynomials are squarefree, and reducibility can occur only on the orthotropic locus. On the space of all real stiffness tensors, nonuniqueness is confined to that locus, and the Euclidean closure of the nonunique locus is exactly the orthotropic locus. We also characterize the rank-deficiency locus of the coefficient map and hence the failure of local Lipschitz stability. Consequently, every oblique (non-orthotropic) positive-definite tensor has an irreducible slowness polynomial and is uniquely and locally stably determined by its slowness surface, with stability measured in a polynomial coefficient space.", "number": 10, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#10</span>
+                <a href="https://arxiv.org/abs/2612.06146" target="_blank">Characterization of uniqueness, stability, and reducibility for stiffness tensors in 2D</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Antonio Cocan, Maarten V. de Hoop, Joonas Ilmavirta, Matti Lassas, Anthony V\'arilly-Alvarado</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06146" target="_blank">https://arxiv.org/abs/2612.06146</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study the recovery of a two-dimensional stiffness tensor from its slowness surface. A cubic polynomial characterizes tensors admitting two perpendicular reflection symmetries, known as orthotropic tensors. For positive-definite tensors, slowness polynomials are squarefree, and reducibility can occur only on the orthotropic locus. On the space of all real stiffness tensors, nonuniqueness is confined to that locus, and the Euclidean closure of the nonunique locus is exactly the orthotropic locus. We also characterize the rank-deficiency locus of the coefficient map and hence the failure of local Lipschitz stability. Consequently, every oblique (non-orthotropic) positive-definite tensor has an irreducible slowness polynomial and is uniquely and locally stably determined by its slowness surface, with stability measured in a polynomial coefficient space.
+            </div>
+        </div>
+        <div class="paper" id="paper-11">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-11" data-paper-data='{"title": "The $\\Gamma_{00}$ conjecture and hyperelliptic Jacobians", "author": "Samuel Grushevsky, Anatoli Shatsila", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06158", "summary": "arXiv:2612.06158v1 Announce Type: new \nAbstract: We present two proofs of the $\\Gamma_{00}$ conjecture of van Geemen and van der Geer and an application to a question of Smith and Varley on the geometry of the Gauss map.", "number": 11, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#11</span>
+                <a href="https://arxiv.org/abs/2612.06158" target="_blank">The $\Gamma_{00}$ conjecture and hyperelliptic Jacobians</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Samuel Grushevsky, Anatoli Shatsila</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06158" target="_blank">https://arxiv.org/abs/2612.06158</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We present two proofs of the $\Gamma_{00}$ conjecture of van Geemen and van der Geer and an application to a question of Smith and Varley on the geometry of the Gauss map.
+            </div>
+        </div>
+        <div class="paper" id="paper-12">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-12" data-paper-data='{"title": "Exact Realization and Fiber Geometry of Polynomial Neural Networks for $A_n$ and $D_n$ Singularities", "author": "O. R. Akkol, A. B. Softa, N. E. Sengezer, M. Tosun", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06174", "summary": "arXiv:2612.06174v1 Announce Type: new \nAbstract: We study $A_n$ and $D_n$ singularities through polynomial neural networks with monomial activations. We introduce {\\it Separated Polynomial Neural Networks} (sPNNs for short) whose independent branches realize the homogeneous components of a polynomial, yielding explicit representations of ADE singularities. For shallow homogeneous networks, we analyze realization fibers under the Waring map. For the homogenized $A_n$-singularity $f_n=z^{n+1}-s^{n-1}xy$, we compute the differential along a distinguished block-structured stratum at minimal width $2n+1$ and establish, modulo neuron-rescaling symmetries, the excess-dimension formula $\\delta_W(A_n)=2\\mu(A_n)-2$ where $\\mu $ denotes the Milnor number. For the homogenized $D_n$-singularities, we similarly obtain $\\delta_W(D_n)=4\\mu(D_n)-18$ on a nonempty Zariski-open subset of an explicit four-block stratum of width $4n-12$ for $n\\geq 8$. These formulas connect the geometry of realization fibers with classical singularity invariants and the structure of zero-loss sets in neural network optimization.", "number": 12, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#12</span>
+                <a href="https://arxiv.org/abs/2612.06174" target="_blank">Exact Realization and Fiber Geometry of Polynomial Neural Networks for $A_n$ and $D_n$ Singularities</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> O. R. Akkol, A. B. Softa, N. E. Sengezer, M. Tosun</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06174" target="_blank">https://arxiv.org/abs/2612.06174</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study $A_n$ and $D_n$ singularities through polynomial neural networks with monomial activations. We introduce {\it Separated Polynomial Neural Networks} (sPNNs for short) whose independent branches realize the homogeneous components of a polynomial, yielding explicit representations of ADE singularities. For shallow homogeneous networks, we analyze realization fibers under the Waring map. For the homogenized $A_n$-singularity $f_n=z^{n+1}-s^{n-1}xy$, we compute the differential along a distinguished block-structured stratum at minimal width $2n+1$ and establish, modulo neuron-rescaling symmetries, the excess-dimension formula $\delta_W(A_n)=2\mu(A_n)-2$ where $\mu $ denotes the Milnor number. For the homogenized $D_n$-singularities, we similarly obtain $\delta_W(D_n)=4\mu(D_n)-18$ on a nonempty Zariski-open subset of an explicit four-block stratum of width $4n-12$ for $n\geq 8$. These formulas connect the geometry of realization fibers with classical singularity invariants and the structure of zero-loss sets in neural network optimization.
+            </div>
+        </div>
+        <div class="paper" id="paper-13">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-13" data-paper-data='{"title": "Rational points on intersections of cubic and quadric hypersurfaces in twenty-eight variables", "author": "Esrafil Ali Molla", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.04433", "summary": "arXiv:2612.04433v1 Announce Type: cross \nAbstract: Let $X\\subset\\mathbb{P}^{n-1}$ be a non-singular complete intersection of a cubic and a quadric hypersurface defined over $\\mathbb{Q}$. Browning, Dietmann and Heath-Brown established that $X$ satisfies the Hasse principle when $n\\geq 29$. In this article, we improve this result to $n\\geq 28$. More precisely, we establish an asymptotic formula for a smoothly weighted count of the integral points on $X$ in an expanding box, and we deduce that $X$ satisfies weak approximation.", "number": 13, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#13</span>
+                <a href="https://arxiv.org/abs/2612.04433" target="_blank">Rational points on intersections of cubic and quadric hypersurfaces in twenty-eight variables</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Esrafil Ali Molla</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.04433" target="_blank">https://arxiv.org/abs/2612.04433</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let $X\subset\mathbb{P}^{n-1}$ be a non-singular complete intersection of a cubic and a quadric hypersurface defined over $\mathbb{Q}$. Browning, Dietmann and Heath-Brown established that $X$ satisfies the Hasse principle when $n\geq 29$. In this article, we improve this result to $n\geq 28$. More precisely, we establish an asymptotic formula for a smoothly weighted count of the integral points on $X$ in an expanding box, and we deduce that $X$ satisfies weak approximation.
+            </div>
+        </div>
+        <div class="paper" id="paper-14">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-14" data-paper-data='{"title": "Topological 5d $\\mathcal{N} = 2$ Gauge Theory with Surface Operators: From a Surface Unknot Detector, to ECH = HM = HF, and $A_\\infty$-n-categories of Knots and Branes", "author": "Arif Er, Meng-Chwan Tan", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.04754", "summary": "arXiv:2612.04754v1 Announce Type: cross \nAbstract: We extend our work in [arXiv:2311.18302], and construct Gukov-Witten type surface operators in topological Haydys-Witten twisted 5d ${\\mathcal N}=2$ gauge theory. Via its supersymmetric quantum mechanics interpretation, we define a novel Haydys-Witten surface-knot Floer homology of four-manifolds, which would enable us to derive a novel surface unknot detector for topologically knotted two-spheres in four-spheres. Via certain 4d $\\mathcal{N}=2$ reductions, we derive (i) Taubes' seminal theorem [2-6] which relates the embedded contact homology of a contact three-manifold to its monopole Floer homology, and (ii) Kutluhan-Lee-Taubes' seminal theorem [7-11] which relates the Heegaard Floer homology of a three-manifold to its monopole Floer homology. In turn, we would be able to furnish (i) a physical proof of the Weinstein conjecture established by Taubes [12] that any closed, oriented, contact three-manifold possesses at least one periodic Reeb orbit, and (ii) a physical derivation of the Meng-Taubes' theorem [13] which relates the Seiberg-Witten invariant of a three-manifold to its Milnor-Turaev torsion. Via a direct 4d $\\mathcal{N}=4$ reduction, we define a Kapustin-Witten knot Floer homology of three-manifolds, and its corresponding Casson-type knot invariant which counts complex-Lagrangian intersections in the space of parabolic Higgs bundles. Last but not least, via its 2d gauged Landau-Ginzburg model interpretation, we also derive, from the soliton string theory that the model defines and its 5d partition function, (i) a novel Fukaya-Seidel type $A_\\infty$-1-category of ramified 3d Hitchin configurations which generate the above Kapustin-Witten knot Floer homology of three-manifolds, and (ii) its relation to a Fueter $A_\\infty$-2-category of complex-Lagrangian branes in parabolic Hitchin space.", "number": 14, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#14</span>
+                <a href="https://arxiv.org/abs/2612.04754" target="_blank">Topological 5d $\mathcal{N} = 2$ Gauge Theory with Surface Operators: From a Surface Unknot Detector, to ECH = HM = HF, and $A_\infty$-n-categories of Knots and Branes</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Arif Er, Meng-Chwan Tan</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.04754" target="_blank">https://arxiv.org/abs/2612.04754</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We extend our work in [arXiv:2311.18302], and construct Gukov-Witten type surface operators in topological Haydys-Witten twisted 5d ${\mathcal N}=2$ gauge theory. Via its supersymmetric quantum mechanics interpretation, we define a novel Haydys-Witten surface-knot Floer homology of four-manifolds, which would enable us to derive a novel surface unknot detector for topologically knotted two-spheres in four-spheres. Via certain 4d $\mathcal{N}=2$ reductions, we derive (i) Taubes' seminal theorem [2-6] which relates the embedded contact homology of a contact three-manifold to its monopole Floer homology, and (ii) Kutluhan-Lee-Taubes' seminal theorem [7-11] which relates the Heegaard Floer homology of a three-manifold to its monopole Floer homology. In turn, we would be able to furnish (i) a physical proof of the Weinstein conjecture established by Taubes [12] that any closed, oriented, contact three-manifold possesses at least one periodic Reeb orbit, and (ii) a physical derivation of the Meng-Taubes' theorem [13] which relates the Seiberg-Witten invariant of a three-manifold to its Milnor-Turaev torsion. Via a direct 4d $\mathcal{N}=4$ reduction, we define a Kapustin-Witten knot Floer homology of three-manifolds, and its corresponding Casson-type knot invariant which counts complex-Lagrangian intersections in the space of parabolic Higgs bundles. Last but not least, via its 2d gauged Landau-Ginzburg model interpretation, we also derive, from the soliton string theory that the model defines and its 5d partition function, (i) a novel Fukaya-Seidel type $A_\infty$-1-category of ramified 3d Hitchin configurations which generate the above Kapustin-Witten knot Floer homology of three-manifolds, and (ii) its relation to a Fueter $A_\infty$-2-category of complex-Lagrangian branes in parabolic Hitchin space.
+            </div>
+        </div>
+        <div class="paper" id="paper-15">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-15" data-paper-data='{"title": "Symplectic Configurations on Dolgachev Surfaces and Exotic Four-Manifolds", "author": "Anar Akhmedov, B. Doug Park, Sai-Kee Yeung", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.04852", "summary": "arXiv:2612.04852v1 Announce Type: cross \nAbstract: We construct two triples of disjoint symplectic rational six-sections on a common marked Dolgachev surface $E(1)_{2,3}$, with any prescribed admissible projection. The associated $(-3,-2,-2)$ plumbing configurations are componentwise homologous after an ambient diffeomorphism, but their complements have nonisomorphic fundamental groups. Consequently, the order-seven quotients of the corresponding fake projective planes are homotopy equivalent but not homeomorphic, and the fundamental groups of their smooth loci are not abstractly commensurable. We establish relative realization results and braid-monodromy obstructions for immersed six-sections, and construct a symplectic rational blowdown in Keum's configuration yielding an exotic $\\CP^2\\#8\\overline{\\CP}{}^2$. We also construct simply connected minimal symplectic four-manifolds homeomorphic to $\\#_n(S^2\\times S^2)$ and $\\#_n(\\CP^2\\#\\overline{\\CP}{}^2)$ for every odd $n\\ge5$. These manifolds contain disjoint primitive square-zero symplectic surfaces of genera one and two with simply connected joint complement, and each homeomorphism type admits infinitely many distinct smooth structures.", "number": 15, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#15</span>
+                <a href="https://arxiv.org/abs/2612.04852" target="_blank">Symplectic Configurations on Dolgachev Surfaces and Exotic Four-Manifolds</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Anar Akhmedov, B. Doug Park, Sai-Kee Yeung</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.04852" target="_blank">https://arxiv.org/abs/2612.04852</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We construct two triples of disjoint symplectic rational six-sections on a common marked Dolgachev surface $E(1)_{2,3}$, with any prescribed admissible projection. The associated $(-3,-2,-2)$ plumbing configurations are componentwise homologous after an ambient diffeomorphism, but their complements have nonisomorphic fundamental groups. Consequently, the order-seven quotients of the corresponding fake projective planes are homotopy equivalent but not homeomorphic, and the fundamental groups of their smooth loci are not abstractly commensurable. We establish relative realization results and braid-monodromy obstructions for immersed six-sections, and construct a symplectic rational blowdown in Keum's configuration yielding an exotic $\CP^2\#8\overline{\CP}{}^2$. We also construct simply connected minimal symplectic four-manifolds homeomorphic to $\#_n(S^2\times S^2)$ and $\#_n(\CP^2\#\overline{\CP}{}^2)$ for every odd $n\ge5$. These manifolds contain disjoint primitive square-zero symplectic surfaces of genera one and two with simply connected joint complement, and each homeomorphism type admits infinitely many distinct smooth structures.
+            </div>
+        </div>
+        <div class="paper" id="paper-16">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-16" data-paper-data='{"title": "Uniform operator formulas for bases of extended Catalan and Shi arrangements", "author": "Daisuke Suyama", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.05676", "summary": "arXiv:2612.05676v1 Announce Type: cross \nAbstract: Let $\\Phi$ be a reduced irreducible crystallographic root system. We construct a difference analogue of the Euler operator that preserves Weyl group invariant logarithmic derivations of the extended Catalan arrangement. A polynomial realization and a finite spectral projection lift Terao's homogeneous basis of the corresponding Coxeter multiarrangement to an explicit basis of the Catalan cone. The existence of a lift follows from known freeness and Ziegler restriction. From the Catalan element of least degree, we construct an initial Shi derivation by a corrected affine reflection associated with the highest root. Corrected simple reflections then give both simple-root bases of the extended Shi arrangement for every type. This gives a uniform operator formula for the explicit basis problem of Abe and Terao.", "number": 16, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#16</span>
+                <a href="https://arxiv.org/abs/2612.05676" target="_blank">Uniform operator formulas for bases of extended Catalan and Shi arrangements</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Daisuke Suyama</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.05676" target="_blank">https://arxiv.org/abs/2612.05676</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let $\Phi$ be a reduced irreducible crystallographic root system. We construct a difference analogue of the Euler operator that preserves Weyl group invariant logarithmic derivations of the extended Catalan arrangement. A polynomial realization and a finite spectral projection lift Terao's homogeneous basis of the corresponding Coxeter multiarrangement to an explicit basis of the Catalan cone. The existence of a lift follows from known freeness and Ziegler restriction. From the Catalan element of least degree, we construct an initial Shi derivation by a corrected affine reflection associated with the highest root. Corrected simple reflections then give both simple-root bases of the extended Shi arrangement for every type. This gives a uniform operator formula for the explicit basis problem of Abe and Terao.
+            </div>
+        </div>
+        <div class="paper" id="paper-17">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-17" data-paper-data='{"title": "From 5d Coulomb branch to isolated singularities: rank two and three SCFTs", "author": "Yi-Nan Wang", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06085", "summary": "arXiv:2612.06085v1 Announce Type: cross \nAbstract: In this paper, we present an algorithm that derives, case by case, the equations of the isolated canonical threefold singularity of a 5d $\\mathcal{N}=1$ superconformal field theory (SCFT) in M-theory from its Coulomb branch data, i.e. the triple intersection numbers and the topology of the compact divisors and their gluing curves of a crepant resolution. After flopping to a phase at zero mass, we choose a ray of its closed chamber on which a single divisor survives. Along this ray, the singularity degenerates to a cone over this divisor, whose Hilbert series follows from the triple intersection numbers and whose equations follow from the positions of the gluing curves and blown-up points. When no such ray is suitable, we instead use the diagonal ray, along which the singularity degenerates to the cone over the anticanonical model of the union of all compact divisors. If the resulting cone is not isolated, we deform it by higher-weight terms constrained by its blow-up to obtain an isolated singularity. Applying the algorithm to 5d SCFTs of rank two and three, we obtain explicit isolated singularity equations for 64 rank-two and 264 rank-three SCFTs, far beyond the cases of complete intersection and toric singularities. The crepant resolutions of these singularities do not have any compact 3-cycles, hence they correspond to actual 5d Coulomb branches. We give the flavor symmetries of the 5d SCFTs, as well as a partial analysis of Higgs branch dimensions of these SCFTs from the deformation of the isolated singularities.", "number": 17, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#17</span>
+                <a href="https://arxiv.org/abs/2612.06085" target="_blank">From 5d Coulomb branch to isolated singularities: rank two and three SCFTs</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Yi-Nan Wang</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06085" target="_blank">https://arxiv.org/abs/2612.06085</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                In this paper, we present an algorithm that derives, case by case, the equations of the isolated canonical threefold singularity of a 5d $\mathcal{N}=1$ superconformal field theory (SCFT) in M-theory from its Coulomb branch data, i.e. the triple intersection numbers and the topology of the compact divisors and their gluing curves of a crepant resolution. After flopping to a phase at zero mass, we choose a ray of its closed chamber on which a single divisor survives. Along this ray, the singularity degenerates to a cone over this divisor, whose Hilbert series follows from the triple intersection numbers and whose equations follow from the positions of the gluing curves and blown-up points. When no such ray is suitable, we instead use the diagonal ray, along which the singularity degenerates to the cone over the anticanonical model of the union of all compact divisors. If the resulting cone is not isolated, we deform it by higher-weight terms constrained by its blow-up to obtain an isolated singularity. Applying the algorithm to 5d SCFTs of rank two and three, we obtain explicit isolated singularity equations for 64 rank-two and 264 rank-three SCFTs, far beyond the cases of complete intersection and toric singularities. The crepant resolutions of these singularities do not have any compact 3-cycles, hence they correspond to actual 5d Coulomb branches. We give the flavor symmetries of the 5d SCFTs, as well as a partial analysis of Higgs branch dimensions of these SCFTs from the deformation of the isolated singularities.
+            </div>
+        </div>
+        <div class="paper" id="paper-18">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-18" data-paper-data='{"title": "Commuting Skew Products and Twisted Rational Maps", "author": "Hongming Nie, Shengyuan Zhao", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06103", "summary": "arXiv:2612.06103v1 Announce Type: cross \nAbstract: We classify pairs of commuting dominant rational skew products on $\\mathbb C^2$. We prove that, up to suitable iterates and simultaneous fiberwise change of coordinates, every such pair belongs to one of four classes: monomial, Dickson-Tchebyshev, isotrivial Latt\\`es, or non-isotrivial Latt\\`es. Both our result and our method are reminiscent of Ritt's classical work. Our proof proceeds by treating skew products in the formalism of twisted rational maps, which are compositions of rational functions with Galois actions. We first classify commuting twisted rational maps by studying maps between orbifolds, and then carry out a descent analysis over the function field of the base.", "number": 18, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#18</span>
+                <a href="https://arxiv.org/abs/2612.06103" target="_blank">Commuting Skew Products and Twisted Rational Maps</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Hongming Nie, Shengyuan Zhao</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06103" target="_blank">https://arxiv.org/abs/2612.06103</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We classify pairs of commuting dominant rational skew products on $\mathbb C^2$. We prove that, up to suitable iterates and simultaneous fiberwise change of coordinates, every such pair belongs to one of four classes: monomial, Dickson-Tchebyshev, isotrivial Latt\`es, or non-isotrivial Latt\`es. Both our result and our method are reminiscent of Ritt's classical work. Our proof proceeds by treating skew products in the formalism of twisted rational maps, which are compositions of rational functions with Galois actions. We first classify commuting twisted rational maps by studying maps between orbifolds, and then carry out a descent analysis over the function field of the base.
+            </div>
+        </div>
+        <div class="paper" id="paper-19">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-19" data-paper-data='{"title": "Rescaling shapes the geometry and dynamics of learning in ReLU networks", "author": "Pierrick Leroy, Marco Nurisso, Francesco Vaccarino", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2612.06200", "summary": "arXiv:2612.06200v1 Announce Type: cross \nAbstract: The rescaling symmetry of neural networks with homogeneous activations partitions the parameter space into orbits of observationally equivalent configurations. Gradient flow then confines every trajectory to an invariant set $\\mathcal{H}(c)$, a quadratic algebraic affine set fixed at initialization and indexed by the balance vector $c$. Prior work has revealed how gradient flow dynamics can be influenced by the geometry and topology of the invariant set where training starts. In this paper, we characterize, for a general class of networks (DAGs), the relationships and trade-offs between different invariant sets, and thus different initializations, from three complementary points of view: functional, topological, and dynamical. Among all invariant sets, the balanced $\\mathcal{H}(0)$ is singled out as the most identifiable one and as the categorical quotient of the parameter space by the rescaling action.", "number": 19, "labels": [{"name": "model extraction", "color": "#f1c40f"}]}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#19</span>
+                <a href="https://arxiv.org/abs/2612.06200" target="_blank">Rescaling shapes the geometry and dynamics of learning in ReLU networks</a>
+            </div>
+            <div class="paper-labels"><span class="label-badge" style="background-color: #f1c40f;">model extraction</span></div>
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Pierrick Leroy, Marco Nurisso, Francesco Vaccarino</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2612.06200" target="_blank">https://arxiv.org/abs/2612.06200</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                The rescaling symmetry of neural networks with homogeneous activations partitions the parameter space into orbits of observationally equivalent configurations. Gradient flow then confines every trajectory to an invariant set $\mathcal{H}(c)$, a quadratic algebraic affine set fixed at initialization and indexed by the balance vector $c$. Prior work has revealed how gradient flow dynamics can be influenced by the geometry and topology of the invariant set where training starts. In this paper, we characterize, for a general class of networks (DAGs), the relationships and trade-offs between different invariant sets, and thus different initializations, from three complementary points of view: functional, topological, and dynamical. Among all invariant sets, the balanced $\mathcal{H}(0)$ is singled out as the most identifiable one and as the categorical quotient of the parameter space by the rescaling action.
+            </div>
+        </div>
+        <div class="paper" id="paper-20">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-20" data-paper-data='{"title": "Automorphisms of cubic surfaces without points", "author": "Constantin Shramov", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2006.02531", "summary": "arXiv:2006.02531v3 Announce Type: replace \nAbstract: We classify finite groups acting by birational transformations of a non-trivial Severi--Brauer surface over a field of characteristc zero that are not conjugate to subgroups of the automorphism group. Also, we show that the automorphism group of a smooth cubic surface over a field $K$ of characteristic zero that has no $K$-points is abelian, and find a sharp bound for the Jordan constants of birational automorphism groups of such cubic surfaces.", "number": 20, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#20</span>
+                <a href="https://arxiv.org/abs/2006.02531" target="_blank">Automorphisms of cubic surfaces without points</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Constantin Shramov</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2006.02531" target="_blank">https://arxiv.org/abs/2006.02531</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We classify finite groups acting by birational transformations of a non-trivial Severi--Brauer surface over a field of characteristc zero that are not conjugate to subgroups of the automorphism group. Also, we show that the automorphism group of a smooth cubic surface over a field $K$ of characteristic zero that has no $K$-points is abelian, and find a sharp bound for the Jordan constants of birational automorphism groups of such cubic surfaces.
+            </div>
+        </div>
+        <div class="paper" id="paper-21">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-21" data-paper-data='{"title": "Irreducible components of moduli spaces of maps to smooth projective toric varieties in genus 0", "author": "Alberto Cobos Rabano, Etienne Mann", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2506.16221", "summary": "arXiv:2506.16221v2 Announce Type: replace \nAbstract: We study the irreducible components of the moduli space $\\overline{\\mathcal{M}}_{0,n}(X,\\beta)$ for a smooth projective toric variety $X$. Our approach is based on the study of the irreducible components of an abelian cone over a smooth Noetherian Artin stack. We give concrete applications by computing the irreducible decomposition of $\\overline{\\mathcal{M}}_{0,n}(Bl_{pt} \\mathbb{P}^2,\\beta)$ for small values of $\\beta$.", "number": 21, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#21</span>
+                <a href="https://arxiv.org/abs/2506.16221" target="_blank">Irreducible components of moduli spaces of maps to smooth projective toric varieties in genus 0</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Alberto Cobos Rabano, Etienne Mann</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2506.16221" target="_blank">https://arxiv.org/abs/2506.16221</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study the irreducible components of the moduli space $\overline{\mathcal{M}}_{0,n}(X,\beta)$ for a smooth projective toric variety $X$. Our approach is based on the study of the irreducible components of an abelian cone over a smooth Noetherian Artin stack. We give concrete applications by computing the irreducible decomposition of $\overline{\mathcal{M}}_{0,n}(Bl_{pt} \mathbb{P}^2,\beta)$ for small values of $\beta$.
+            </div>
+        </div>
+        <div class="paper" id="paper-22">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-22" data-paper-data='{"title": "On nefness of the lowest piece of Hodge modules", "author": "Ze Yun", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2507.01731", "summary": "arXiv:2507.01731v3 Announce Type: replace \nAbstract: Let $X$ be a smooth projective complex variety, $D=\\sum D_i$ a simple normal-crossing divisor, and $V$ a polarizable complex variation of Hodge structure on $X\\setminus D$. For the first nonzero Hodge piece of its intermediate Hodge module extension, we give lower bounds for the degrees of quotient line bundles along curves in terms of residue eigenvalues and the degrees of normal bundles of the boundary divisors. The proof uses nearby cycles of twisted Hodge modules along divisors to study restrictions to boundary strata and applies twisted Kodaira-Saito vanishing on curves. In particular it recovers Kawamata's semi-positivity theorem for unipotent variations. We also give geometric examples to show that the lower bound can be achieved.", "number": 22, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#22</span>
+                <a href="https://arxiv.org/abs/2507.01731" target="_blank">On nefness of the lowest piece of Hodge modules</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Ze Yun</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2507.01731" target="_blank">https://arxiv.org/abs/2507.01731</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let $X$ be a smooth projective complex variety, $D=\sum D_i$ a simple normal-crossing divisor, and $V$ a polarizable complex variation of Hodge structure on $X\setminus D$. For the first nonzero Hodge piece of its intermediate Hodge module extension, we give lower bounds for the degrees of quotient line bundles along curves in terms of residue eigenvalues and the degrees of normal bundles of the boundary divisors. The proof uses nearby cycles of twisted Hodge modules along divisors to study restrictions to boundary strata and applies twisted Kodaira-Saito vanishing on curves. In particular it recovers Kawamata's semi-positivity theorem for unipotent variations. We also give geometric examples to show that the lower bound can be achieved.
+            </div>
+        </div>
+        <div class="paper" id="paper-23">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-23" data-paper-data='{"title": "Symmetric and non-symmetric F-conjectures are equivalent", "author": "Maksym Fedorchuk, Anton Mellit", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2507.12434", "summary": "arXiv:2507.12434v2 Announce Type: replace \nAbstract: The F-conjecture gives a conjectural description of the ample cone of the Deligne-Mumford moduli space $\\overline{M}_{g,n}$. We prove that the $S_n$-symmetric and the non-symmetric F-conjectures are equivalent. We also prove the Strong F-conjecture for $\\overline{M}_{0,8}$ (and give an alternative proof for $\\overline{M}_{0,7})$. Finally, we derive, as a consequence, the F-conjecture for the moduli space of stable curves $\\overline{M}_{g}$ up to genus $g\\leq 44$.", "number": 23, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#23</span>
+                <a href="https://arxiv.org/abs/2507.12434" target="_blank">Symmetric and non-symmetric F-conjectures are equivalent</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Maksym Fedorchuk, Anton Mellit</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2507.12434" target="_blank">https://arxiv.org/abs/2507.12434</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                The F-conjecture gives a conjectural description of the ample cone of the Deligne-Mumford moduli space $\overline{M}_{g,n}$. We prove that the $S_n$-symmetric and the non-symmetric F-conjectures are equivalent. We also prove the Strong F-conjecture for $\overline{M}_{0,8}$ (and give an alternative proof for $\overline{M}_{0,7})$. Finally, we derive, as a consequence, the F-conjecture for the moduli space of stable curves $\overline{M}_{g}$ up to genus $g\leq 44$.
+            </div>
+        </div>
+        <div class="paper" id="paper-24">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-24" data-paper-data='{"title": "The jet schemes of the nilpotent cone of $\\mathfrak{gl}_n$ over $\\mathbb{F}_\\ell$ and analytic properties of the Chevalley map", "author": "Avraham Aizenbud, Dmitry Gourevitch, David Kazhdan, Eitan Sayag", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2602.16384", "summary": "arXiv:2602.16384v3 Announce Type: replace \nAbstract: We prove dimension bounds on the jet schemes of the variety of nilpotent matrices (and of related varieties) in positive characteristic.\n  This result has applications to the analytic properties of the Chevalley map that sends a matrix to its characteristic polynomial. We show that our dimension bound implies, under the assumption of existence of resolution of singularities in positive characteristic, that the Chevalley map pushes a smooth compactly supported measure to a measure whose density function is $L^t$ for any $t&lt;\\infty$.\n  We also prove this analytic property of the Chevalley map, unconditionally, when the characteristic of the field exceeds $n/2$.\n  The zero characteristic counterpart of this result is an important step in the proof of the celebrated Harish-Chandra's integrability theorem. In a sequel work [AGKSb], we show that also in positive characteristic, this analytic statement implies Harish-Chandra's integrability theorem for cuspidal representations of the general linear group.", "number": 24, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#24</span>
+                <a href="https://arxiv.org/abs/2602.16384" target="_blank">The jet schemes of the nilpotent cone of $\mathfrak{gl}_n$ over $\mathbb{F}_\ell$ and analytic properties of the Chevalley map</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Avraham Aizenbud, Dmitry Gourevitch, David Kazhdan, Eitan Sayag</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2602.16384" target="_blank">https://arxiv.org/abs/2602.16384</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove dimension bounds on the jet schemes of the variety of nilpotent matrices (and of related varieties) in positive characteristic.
+  This result has applications to the analytic properties of the Chevalley map that sends a matrix to its characteristic polynomial. We show that our dimension bound implies, under the assumption of existence of resolution of singularities in positive characteristic, that the Chevalley map pushes a smooth compactly supported measure to a measure whose density function is $L^t$ for any $t&lt;\infty$.
+  We also prove this analytic property of the Chevalley map, unconditionally, when the characteristic of the field exceeds $n/2$.
+  The zero characteristic counterpart of this result is an important step in the proof of the celebrated Harish-Chandra's integrability theorem. In a sequel work [AGKSb], we show that also in positive characteristic, this analytic statement implies Harish-Chandra's integrability theorem for cuspidal representations of the general linear group.
+            </div>
+        </div>
+        <div class="paper" id="paper-25">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-25" data-paper-data='{"title": "Invertible top form on the Hilbert scheme of a plane in positive characteristic", "author": "Avraham Aizenbud, Dmitry Gourevitch, David Kazhdan, Eitan Sayag", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2602.16397", "summary": "arXiv:2602.16397v2 Announce Type: replace \nAbstract: We prove that the Hilbert scheme of the plane in positive characteristic admits an invertible top differential form.\n  This implies certain integrability properties of the symmetric powers of the plane. This allows to define a function on the collection of monic polynomials over a local field which can be thought of as a variant of the inverse square root of the discriminant. In characteristic 0 it essentially coincides with this inverse square root, however in general it is quite different, and unlike this inverse square root, it is locally summable. In a sequel work [AGKS] we use this local summability in order to prove the positive characteristic analog of Harish-Chandra's local integrability theorem of characters of representations under certain conditions.\n  The main results of this paper are known in characteristic zero. In fact a stronger result is known: there is a symplectic form on the Hilbert scheme of a plane. After the completion of the work on this text, it was pointed out to us that its main results are known. See Subsection 1.4 for more details.", "number": 25, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#25</span>
+                <a href="https://arxiv.org/abs/2602.16397" target="_blank">Invertible top form on the Hilbert scheme of a plane in positive characteristic</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Avraham Aizenbud, Dmitry Gourevitch, David Kazhdan, Eitan Sayag</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2602.16397" target="_blank">https://arxiv.org/abs/2602.16397</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove that the Hilbert scheme of the plane in positive characteristic admits an invertible top differential form.
+  This implies certain integrability properties of the symmetric powers of the plane. This allows to define a function on the collection of monic polynomials over a local field which can be thought of as a variant of the inverse square root of the discriminant. In characteristic 0 it essentially coincides with this inverse square root, however in general it is quite different, and unlike this inverse square root, it is locally summable. In a sequel work [AGKS] we use this local summability in order to prove the positive characteristic analog of Harish-Chandra's local integrability theorem of characters of representations under certain conditions.
+  The main results of this paper are known in characteristic zero. In fact a stronger result is known: there is a symplectic form on the Hilbert scheme of a plane. After the completion of the work on this text, it was pointed out to us that its main results are known. See Subsection 1.4 for more details.
+            </div>
+        </div>
+        <div class="paper" id="paper-26">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-26" data-paper-data='{"title": "Common Real Secants to Pairs of Real Twisted Cubic Curves", "author": "Saima Aslam, Matthew Faust, Jonathan D. Hauenstein, Jordy Lopez Garcia, Bryson Kagy, Margaret H. Regan, Charles W. Wampler, Albert Zhang", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2603.25003", "summary": "arXiv:2603.25003v2 Announce Type: replace \nAbstract: It is well established that a general pair of twisted cubic curves in complex projective space has ten common secant lines. As an initial investigation, we show that the monodromy group of the ten common secant lines over the complex numbers is the full symmetric group demonstrating that the common secant lines have no special structure over the complex numbers. We then investigate a novel question in real algebraic geometry: describe the possible collections of ten common secant lines to a pair of real projective twisted cubic curves. In addition to distinguishing between real and nonreal secant lines, we introduce a refinement of this classification which takes intersection points into account, yielding totally real, partially real, and minimally real secant lines. Using computational algebraic geometry as well as combinatorics, we show that for each $k$ between 0 and 10, there exist pairs of real twisted cubic curves with exactly $k$ common totally real secant lines. We also obtain examples of real twisted cubics whose sets of common real secants cover a wide range of possibilities within our admissible classification of common real secant lines.", "number": 26, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#26</span>
+                <a href="https://arxiv.org/abs/2603.25003" target="_blank">Common Real Secants to Pairs of Real Twisted Cubic Curves</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Saima Aslam, Matthew Faust, Jonathan D. Hauenstein, Jordy Lopez Garcia, Bryson Kagy, Margaret H. Regan, Charles W. Wampler, Albert Zhang</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2603.25003" target="_blank">https://arxiv.org/abs/2603.25003</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                It is well established that a general pair of twisted cubic curves in complex projective space has ten common secant lines. As an initial investigation, we show that the monodromy group of the ten common secant lines over the complex numbers is the full symmetric group demonstrating that the common secant lines have no special structure over the complex numbers. We then investigate a novel question in real algebraic geometry: describe the possible collections of ten common secant lines to a pair of real projective twisted cubic curves. In addition to distinguishing between real and nonreal secant lines, we introduce a refinement of this classification which takes intersection points into account, yielding totally real, partially real, and minimally real secant lines. Using computational algebraic geometry as well as combinatorics, we show that for each $k$ between 0 and 10, there exist pairs of real twisted cubic curves with exactly $k$ common totally real secant lines. We also obtain examples of real twisted cubics whose sets of common real secants cover a wide range of possibilities within our admissible classification of common real secant lines.
+            </div>
+        </div>
+        <div class="paper" id="paper-27">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-27" data-paper-data='{"title": "Rationality of cohomological descendent series for Quot schemes on surfaces", "author": "Reginald Anderson", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2604.09738", "summary": "arXiv:2604.09738v4 Announce Type: replace \nAbstract: Let $S$ be a smooth connected projective complex surface. Johnson, Oprea and Pandharipande conjectured that the generating series of descendent integrals against the virtual classes of the Quot schemes of rank-zero quotients of $\\OO_S^{\\oplus N}$, weighted by the total Chern class of the virtual tangent complex and indexed by the Euler characteristic of the quotient, is the Laurent expansion of a rational function of $q$. We prove this for every $S$, every $N\\geq1$ and every effective curve class $\\beta$. The statement is new when $p_g(S)=0$, $\\beta\\neq0$ and $N&gt;1$ (and, for $N=1$, when in addition $S$ is not simply connected); it includes surfaces of nonzero irregularity. The argument does not distinguish between the new and the previously known cases; for $\\beta=0$ we check that it reproduces the formula of Oprea and Pandharipande for the virtual Euler characteristics. The proof combines torus localization, a universality statement for Hilbert schemes of points relative to a base, a reduction to Hilbert schemes of points on families of integral curves, and an algebraic lemma that converts coefficientwise regularity in the equivariant parameter into rationality.", "number": 27, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#27</span>
+                <a href="https://arxiv.org/abs/2604.09738" target="_blank">Rationality of cohomological descendent series for Quot schemes on surfaces</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Reginald Anderson</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2604.09738" target="_blank">https://arxiv.org/abs/2604.09738</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let $S$ be a smooth connected projective complex surface. Johnson, Oprea and Pandharipande conjectured that the generating series of descendent integrals against the virtual classes of the Quot schemes of rank-zero quotients of $\OO_S^{\oplus N}$, weighted by the total Chern class of the virtual tangent complex and indexed by the Euler characteristic of the quotient, is the Laurent expansion of a rational function of $q$. We prove this for every $S$, every $N\geq1$ and every effective curve class $\beta$. The statement is new when $p_g(S)=0$, $\beta\neq0$ and $N&gt;1$ (and, for $N=1$, when in addition $S$ is not simply connected); it includes surfaces of nonzero irregularity. The argument does not distinguish between the new and the previously known cases; for $\beta=0$ we check that it reproduces the formula of Oprea and Pandharipande for the virtual Euler characteristics. The proof combines torus localization, a universality statement for Hilbert schemes of points relative to a base, a reduction to Hilbert schemes of points on families of integral curves, and an algebraic lemma that converts coefficientwise regularity in the equivariant parameter into rationality.
+            </div>
+        </div>
+        <div class="paper" id="paper-28">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-28" data-paper-data='{"title": "Coincidence Correspondences and Nonlinear Root Geometry", "author": "Alok Shukla", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2606.18498", "summary": "arXiv:2606.18498v2 Announce Type: replace \nAbstract: We show that, under suitable hypotheses, finite morphisms between smooth complex algebraic varieties give rise to local root-theoretic structures. Starting from the self-fiber product $X\\times_Y X$ of a finite morphism $Q:X\\to Y$, selected local branches of non-diagonal irreducible components give rise to local symmetry operators and normalized Cartan-type invariants. Thus root-theoretic data can be extracted from algebraic correspondences without assuming a pre-existing reflection group.\n  A central part of the theory is a rank-two geometry associated with pairs of such branches. We establish a rank-two reduction theorem, derive explicit trace and determinant formulas for the corresponding operators, and obtain an elliptic-parabolic-hyperbolic classification, distinguishing scalar and non-scalar cases at repeated eigenvalues. These results yield transport analogues of Cartan matrices and Coxeter transformations, together with associated Dynkin and Coxeter graphs. Under appropriate finite-order and primitive-spectrum hypotheses, the classical Coxeter labels are recovered.\n  We further prove rigidity results showing that, at each fixed point, the local symmetries preserving a single finite morphism form a finite group and are simultaneously analytically linearizable. These results impose strong restrictions on the root-theoretic structures arising from one morphism. The framework recovers classical Weyl and finite complex-reflection geometries as special cases.", "number": 28, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#28</span>
+                <a href="https://arxiv.org/abs/2606.18498" target="_blank">Coincidence Correspondences and Nonlinear Root Geometry</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Alok Shukla</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2606.18498" target="_blank">https://arxiv.org/abs/2606.18498</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We show that, under suitable hypotheses, finite morphisms between smooth complex algebraic varieties give rise to local root-theoretic structures. Starting from the self-fiber product $X\times_Y X$ of a finite morphism $Q:X\to Y$, selected local branches of non-diagonal irreducible components give rise to local symmetry operators and normalized Cartan-type invariants. Thus root-theoretic data can be extracted from algebraic correspondences without assuming a pre-existing reflection group.
+  A central part of the theory is a rank-two geometry associated with pairs of such branches. We establish a rank-two reduction theorem, derive explicit trace and determinant formulas for the corresponding operators, and obtain an elliptic-parabolic-hyperbolic classification, distinguishing scalar and non-scalar cases at repeated eigenvalues. These results yield transport analogues of Cartan matrices and Coxeter transformations, together with associated Dynkin and Coxeter graphs. Under appropriate finite-order and primitive-spectrum hypotheses, the classical Coxeter labels are recovered.
+  We further prove rigidity results showing that, at each fixed point, the local symmetries preserving a single finite morphism form a finite group and are simultaneously analytically linearizable. These results impose strong restrictions on the root-theoretic structures arising from one morphism. The framework recovers classical Weyl and finite complex-reflection geometries as special cases.
+            </div>
+        </div>
+        <div class="paper" id="paper-29">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-29" data-paper-data='{"title": "Schematic Functorialities of Birational Motivic Homotopy Categories", "author": "Dipankar Maity", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2608.04793", "summary": "arXiv:2608.04793v3 Announce Type: replace \nAbstract: We show that pullback along morphisms that universally lift generalizations and extension along smooth morphisms make the $n$-birational motivic homotopy categories $S \\mapsto \\mathcal{H}^n(S)$ functorial on correspondences. For a qcqs scheme $S$ with finitely many generic points, pullback to those points identifies $\\mathcal{H}^0(S)$ with the product of their birational motivic homotopy categories; in particular, $\\mathcal{H}^0(V) \\simeq \\mathcal{H}^0(K(V))$ for every variety $V$. Over such a base $S$, a smooth morphism between smooth $S$-schemes is a $0$-birational motivic equivalence whenever its fibers over the generic points of the target are birationally contractible. We also show that a separated, quasicompact \\'etale morphism to a qcqs scheme is an $n$-birational motivic equivalence over its target precisely when it is an $n$-dense open immersion, assuming the target is Noetherian when $n \\ge 1$. Finally, we prove a localization sequence for equicodimensional closed immersions of Noetherian schemes in which the birational height on the closed subscheme drops by its codimension.", "number": 29, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#29</span>
+                <a href="https://arxiv.org/abs/2608.04793" target="_blank">Schematic Functorialities of Birational Motivic Homotopy Categories</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Dipankar Maity</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2608.04793" target="_blank">https://arxiv.org/abs/2608.04793</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We show that pullback along morphisms that universally lift generalizations and extension along smooth morphisms make the $n$-birational motivic homotopy categories $S \mapsto \mathcal{H}^n(S)$ functorial on correspondences. For a qcqs scheme $S$ with finitely many generic points, pullback to those points identifies $\mathcal{H}^0(S)$ with the product of their birational motivic homotopy categories; in particular, $\mathcal{H}^0(V) \simeq \mathcal{H}^0(K(V))$ for every variety $V$. Over such a base $S$, a smooth morphism between smooth $S$-schemes is a $0$-birational motivic equivalence whenever its fibers over the generic points of the target are birationally contractible. We also show that a separated, quasicompact \'etale morphism to a qcqs scheme is an $n$-birational motivic equivalence over its target precisely when it is an $n$-dense open immersion, assuming the target is Noetherian when $n \ge 1$. Finally, we prove a localization sequence for equicodimensional closed immersions of Noetherian schemes in which the birational height on the closed subscheme drops by its codimension.
+            </div>
+        </div>
+        <div class="paper" id="paper-30">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-30" data-paper-data='{"title": "The Hassett-Keel program via $\\Theta$-stability", "author": "Luca Tasin, Filippo Viviani", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2608.14099", "summary": "arXiv:2608.14099v2 Announce Type: replace \nAbstract: We study the intrinsic notion of $\\alpha$-stability for curves arising from the Beyond GIT approach to moduli spaces. We show that it recovers Deligne-Mumford stability for $9/11&lt;\\alpha\\le1$, and more generally that the $\\alpha$-semistable locus is contained in the known modular compactification of the Hassett-Keel proram for $\\alpha&gt;2/3-\\varepsilon$. As applications, we also obtain new $\\alpha$-stability results for smooth curves. Our approach combines slope inequalities with a degeneration theorem showing that every Gorenstein curve with a non-nodal singularity can be isotrivially degenerated to a Gorenstein curve with a $\\mathbb G_m$-action.", "number": 30, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#30</span>
+                <a href="https://arxiv.org/abs/2608.14099" target="_blank">The Hassett-Keel program via $\Theta$-stability</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Luca Tasin, Filippo Viviani</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2608.14099" target="_blank">https://arxiv.org/abs/2608.14099</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study the intrinsic notion of $\alpha$-stability for curves arising from the Beyond GIT approach to moduli spaces. We show that it recovers Deligne-Mumford stability for $9/11&lt;\alpha\le1$, and more generally that the $\alpha$-semistable locus is contained in the known modular compactification of the Hassett-Keel proram for $\alpha&gt;2/3-\varepsilon$. As applications, we also obtain new $\alpha$-stability results for smooth curves. Our approach combines slope inequalities with a degeneration theorem showing that every Gorenstein curve with a non-nodal singularity can be isotrivially degenerated to a Gorenstein curve with a $\mathbb G_m$-action.
+            </div>
+        </div>
+        <div class="paper" id="paper-31">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-31" data-paper-data='{"title": "Geometrically multiplicative non-archimedean norms", "author": "Michael Temkin, Grigory Zutler", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2608.19481", "summary": "arXiv:2608.19481v2 Announce Type: replace \nAbstract: Universally (or geometrically) multiplicative norms on Banach algebras over complete non-archimedean fields were used by Berkovich in his works on non-archimedean geometry, and later they were studied in some detail by Poineau. In this paper, we perform a more thorough study of the question when multiplicativity, spectrality and spectral multiplicativity of norms on algebras over real valued fields are preserved by ground field extensions. We obtain precise criteria quite analogous to the classical theory of geometric irreducibility and reducedness. In particular, we generalize the results of Poineau in a few aspects.", "number": 31, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#31</span>
+                <a href="https://arxiv.org/abs/2608.19481" target="_blank">Geometrically multiplicative non-archimedean norms</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Michael Temkin, Grigory Zutler</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2608.19481" target="_blank">https://arxiv.org/abs/2608.19481</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Universally (or geometrically) multiplicative norms on Banach algebras over complete non-archimedean fields were used by Berkovich in his works on non-archimedean geometry, and later they were studied in some detail by Poineau. In this paper, we perform a more thorough study of the question when multiplicativity, spectrality and spectral multiplicativity of norms on algebras over real valued fields are preserved by ground field extensions. We obtain precise criteria quite analogous to the classical theory of geometric irreducibility and reducedness. In particular, we generalize the results of Poineau in a few aspects.
+            </div>
+        </div>
+        <div class="paper" id="paper-32">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-32" data-paper-data='{"title": "An analytic construction of the universal moduli space of $\\mathrm{SL}_r(\\mathbb C)$-Higgs bundles", "author": "Shiyu Cao", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2609.25807", "summary": "arXiv:2609.25807v3 Announce Type: replace \nAbstract: We construct the moduli space of marked polystable $\\SL_r(\\C)$-Higgs bundles by analytic methods. The resulting space is normal and Hausdorff. Its local quadratic quotient models are products over Teichm\\\"uller space, so the projection is flat with normal fibers and is a holomorphic submersion on the stable locus. The stabilizer of each Kuranishi parameter is naturally isomorphic to the group of automorphisms of its Higgs bundle preserving the determinant trivialization. We prove agreement with the complex and unitary gauge quotient topologies and establish the coarse moduli property for semistable families over reduced analytic bases. We then prove a relative analytic--algebraic comparison on the entire polystable space and properness of the relative Hitchin map. The mapping class group and Higgs scaling act holomorphically. On the stable locus, the construction agrees with the joint moduli space of Collier--Toulisse--Wentworth.", "number": 32, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#32</span>
+                <a href="https://arxiv.org/abs/2609.25807" target="_blank">An analytic construction of the universal moduli space of $\mathrm{SL}_r(\mathbb C)$-Higgs bundles</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Shiyu Cao</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2609.25807" target="_blank">https://arxiv.org/abs/2609.25807</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We construct the moduli space of marked polystable $\SL_r(\C)$-Higgs bundles by analytic methods. The resulting space is normal and Hausdorff. Its local quadratic quotient models are products over Teichm\"uller space, so the projection is flat with normal fibers and is a holomorphic submersion on the stable locus. The stabilizer of each Kuranishi parameter is naturally isomorphic to the group of automorphisms of its Higgs bundle preserving the determinant trivialization. We prove agreement with the complex and unitary gauge quotient topologies and establish the coarse moduli property for semistable families over reduced analytic bases. We then prove a relative analytic--algebraic comparison on the entire polystable space and properness of the relative Hitchin map. The mapping class group and Higgs scaling act holomorphically. On the stable locus, the construction agrees with the joint moduli space of Collier--Toulisse--Wentworth.
+            </div>
+        </div>
+        <div class="paper" id="paper-33">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-33" data-paper-data='{"title": "Stratification of the universal moduli space of $\\SL_r(\\C)$-Higgs bundles", "author": "Shiyu Cao", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2610.00378", "summary": "arXiv:2610.00378v2 Announce Type: replace \nAbstract: We study the analytic moduli space of marked polystable $\\SL_r(\\C)$-Higgs bundles over Teichm\\\"uller space. The connected components of the orbit-type loci defined by stabilizers of determinant one form a complex Whitney stratification, and the projection to Teichm\\\"uller space is a holomorphic submersion on every stratum. Every stratum admits local harmonic lifts that depend smoothly on all parameters, including the curve parameter, and the induced vertical hyperk\\\"ahler tensors are smooth. Every stratum carries a canonical relative holomorphic symplectic form. These forms determine a vertical holomorphic Poisson bracket on the reduced structure sheaf, with symplectic leaves given by the connected orbit-type strata in each fiber. On every stratum of a fiber, the Hitchin--Kobayashi correspondence is biholomorphic and preserves the hyperk\\\"ahler structure.", "number": 33, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#33</span>
+                <a href="https://arxiv.org/abs/2610.00378" target="_blank">Stratification of the universal moduli space of $\SL_r(\C)$-Higgs bundles</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Shiyu Cao</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2610.00378" target="_blank">https://arxiv.org/abs/2610.00378</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study the analytic moduli space of marked polystable $\SL_r(\C)$-Higgs bundles over Teichm\"uller space. The connected components of the orbit-type loci defined by stabilizers of determinant one form a complex Whitney stratification, and the projection to Teichm\"uller space is a holomorphic submersion on every stratum. Every stratum admits local harmonic lifts that depend smoothly on all parameters, including the curve parameter, and the induced vertical hyperk\"ahler tensors are smooth. Every stratum carries a canonical relative holomorphic symplectic form. These forms determine a vertical holomorphic Poisson bracket on the reduced structure sheaf, with symplectic leaves given by the connected orbit-type strata in each fiber. On every stratum of a fiber, the Hitchin--Kobayashi correspondence is biholomorphic and preserves the hyperk\"ahler structure.
+            </div>
+        </div>
+        <div class="paper" id="paper-34">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-34" data-paper-data='{"title": "Hyperk\\\"ahler SYZ conjecture", "author": "Philip Engel, Mirko Mauri", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2610.12277", "summary": "arXiv:2610.12277v2 Announce Type: replace \nAbstract: We prove the hyperk\\\"ahler SYZ conjecture: the sections of some power of a non-trivial nef isotropic line bundle define a Lagrangian fibration.", "number": 34, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#34</span>
+                <a href="https://arxiv.org/abs/2610.12277" target="_blank">Hyperk\"ahler SYZ conjecture</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Philip Engel, Mirko Mauri</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2610.12277" target="_blank">https://arxiv.org/abs/2610.12277</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove the hyperk\"ahler SYZ conjecture: the sections of some power of a non-trivial nef isotropic line bundle define a Lagrangian fibration.
+            </div>
+        </div>
+        <div class="paper" id="paper-35">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-35" data-paper-data='{"title": "Finite torsion in Hodge--Witt cohomology groups", "author": "Yuan Yang", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2611.11269", "summary": "arXiv:2611.11269v3 Announce Type: replace \nAbstract: For bounded coherent complexes over the Raynaud ring, we establish natural Dieudonn\\'e isomorphisms between Ekedahl's biduality pieces $A_f^2$ and $A_{\\mathrm{ss}}^1$, the nilpotent and semi-simple torsion of the Illusie-Raynaud c{\\oe}ur, and the corresponding parts of the finite torsion $t^1$ of Ekedahl's diagonal cohomology. In bidegree $(0,i+1)$, this torsion measures the non-smoothness of the $i$th flat Artin-Mazur formal group; hence all such groups are smooth for Mazur-Ogus varieties. For a smooth projective surface $S$, we describe the three possible dual pairs via the Galois module $\\mathrm{NS}(\\bar{S})[p^\\infty]$ and the local-local and local-\\'etale parts of the finite Picard quotient.", "number": 35, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#35</span>
+                <a href="https://arxiv.org/abs/2611.11269" target="_blank">Finite torsion in Hodge--Witt cohomology groups</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Yuan Yang</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2611.11269" target="_blank">https://arxiv.org/abs/2611.11269</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                For bounded coherent complexes over the Raynaud ring, we establish natural Dieudonn\'e isomorphisms between Ekedahl's biduality pieces $A_f^2$ and $A_{\mathrm{ss}}^1$, the nilpotent and semi-simple torsion of the Illusie-Raynaud c{\oe}ur, and the corresponding parts of the finite torsion $t^1$ of Ekedahl's diagonal cohomology. In bidegree $(0,i+1)$, this torsion measures the non-smoothness of the $i$th flat Artin-Mazur formal group; hence all such groups are smooth for Mazur-Ogus varieties. For a smooth projective surface $S$, we describe the three possible dual pairs via the Galois module $\mathrm{NS}(\bar{S})[p^\infty]$ and the local-local and local-\'etale parts of the finite Picard quotient.
+            </div>
+        </div>
+        <div class="paper" id="paper-36">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-36" data-paper-data='{"title": "Correspondence between Gravitational Virtual Structure Constants and Gravitational Gromov-Witten Invariants of Projective Calabi-Yau Hypersurfaces", "author": "Masao Jinzenji", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2611.37147", "summary": "arXiv:2611.37147v3 Announce Type: replace \nAbstract: In this paper, we clarify the relation between the generalized hypergeometric functions used in the mirror computation of a Calabi-Yau hypersurface in $CP^{k-1}$ and gravitational Gromov-Witten invariants of a certain type. As a result, we give a proof of Givental's version of the mirror theorem for the Calabi-Yau hypersurface from the point of view of virtual structure constants. Our result also includes an extension of Givental's version of the mirror theorem. Moreover, we define ``ghost Gromov-Witten invariants'' $\\langle {\\cal O}_{h^{k-2}}{\\cal O}_{h^{-1}}\\rangle_{0,d}$ and discuss their properties in the last part of this paper.", "number": 36, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#36</span>
+                <a href="https://arxiv.org/abs/2611.37147" target="_blank">Correspondence between Gravitational Virtual Structure Constants and Gravitational Gromov-Witten Invariants of Projective Calabi-Yau Hypersurfaces</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Masao Jinzenji</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2611.37147" target="_blank">https://arxiv.org/abs/2611.37147</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                In this paper, we clarify the relation between the generalized hypergeometric functions used in the mirror computation of a Calabi-Yau hypersurface in $CP^{k-1}$ and gravitational Gromov-Witten invariants of a certain type. As a result, we give a proof of Givental's version of the mirror theorem for the Calabi-Yau hypersurface from the point of view of virtual structure constants. Our result also includes an extension of Givental's version of the mirror theorem. Moreover, we define ``ghost Gromov-Witten invariants'' $\langle {\cal O}_{h^{k-2}}{\cal O}_{h^{-1}}\rangle_{0,d}$ and discuss their properties in the last part of this paper.
+            </div>
+        </div>
+        <div class="paper" id="paper-37">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-37" data-paper-data='{"title": "Approximation of sections over real curves", "author": "Peihan Wu", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2611.41331", "summary": "arXiv:2611.41331v3 Announce Type: replace \nAbstract: We study approximation of sections over smooth projective real curves for proper flat regular models with smooth, geometrically rationally connected generic fiber. Conjugation-equivariant holomorphic sections defined near the real locus can be approximated on compact subsets of their domains by algebraic sections matching prescribed finite jets. The construction uses holomorphic disk replacement with rational spheres inserted in conjugate pairs. On smooth projective models it gives polynomial degree bounds in the inverse approximation error for fixed approximation and interpolation data. For smooth projective, geometrically rationally connected varieties over function fields of real curves without real points,we obtain a degree isomorphism for zero-cycles. We also give a transfer result for real integral Hodge classes of one-cycles along fibrations with geometrically rationally connected generic fiber.", "number": 37, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#37</span>
+                <a href="https://arxiv.org/abs/2611.41331" target="_blank">Approximation of sections over real curves</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Peihan Wu</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2611.41331" target="_blank">https://arxiv.org/abs/2611.41331</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We study approximation of sections over smooth projective real curves for proper flat regular models with smooth, geometrically rationally connected generic fiber. Conjugation-equivariant holomorphic sections defined near the real locus can be approximated on compact subsets of their domains by algebraic sections matching prescribed finite jets. The construction uses holomorphic disk replacement with rational spheres inserted in conjugate pairs. On smooth projective models it gives polynomial degree bounds in the inverse approximation error for fixed approximation and interpolation data. For smooth projective, geometrically rationally connected varieties over function fields of real curves without real points,we obtain a degree isomorphism for zero-cycles. We also give a transfer result for real integral Hodge classes of one-cycles along fibrations with geometrically rationally connected generic fiber.
+            </div>
+        </div>
+        <div class="paper" id="paper-38">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-38" data-paper-data='{"title": "The saturation number of powers of graded ideals", "author": "J\\\"urgen Herzog, Shokoufe Karimi, Amir Mafi", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/1907.03154", "summary": "arXiv:1907.03154v4 Announce Type: replace-cross \nAbstract: Let $S=K[x_1,\\ldots,x_n]$ be the polynomial ring in $n$ variables over a field $K$ with maximal ideal $\\frak{m}=(x_1,...,x_n)$, and let $I$ be a graded ideal of $S$. In this paper, we define the saturation number $\\sat(I)$ of $I$ to be the smallest non-negative integer $k$ such that $I:\\mm^{k+1}= I:\\mm^k$. We show that $f(k)$ is linearly bounded, and that $f(k)$ is a quasi-linear function for $k\\gg 0$, if $I$ is a monomial ideal. Furthermore, we show that $\\sat(I^k)=k$ if $I$ is a principal Borel ideal and prove that $\\sat(I_{d,n}^k) =\\max\\{l\\:\\; (kd-l)/(k-l) \\leq n\\},$ where $I_{d,n}$ is the squarefree Veronese ideal generated in degree $d$.", "number": 38, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#38</span>
+                <a href="https://arxiv.org/abs/1907.03154" target="_blank">The saturation number of powers of graded ideals</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> J\"urgen Herzog, Shokoufe Karimi, Amir Mafi</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/1907.03154" target="_blank">https://arxiv.org/abs/1907.03154</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Let $S=K[x_1,\ldots,x_n]$ be the polynomial ring in $n$ variables over a field $K$ with maximal ideal $\frak{m}=(x_1,...,x_n)$, and let $I$ be a graded ideal of $S$. In this paper, we define the saturation number $\sat(I)$ of $I$ to be the smallest non-negative integer $k$ such that $I:\mm^{k+1}= I:\mm^k$. We show that $f(k)$ is linearly bounded, and that $f(k)$ is a quasi-linear function for $k\gg 0$, if $I$ is a monomial ideal. Furthermore, we show that $\sat(I^k)=k$ if $I$ is a principal Borel ideal and prove that $\sat(I_{d,n}^k) =\max\{l\:\; (kd-l)/(k-l) \leq n\},$ where $I_{d,n}$ is the squarefree Veronese ideal generated in degree $d$.
+            </div>
+        </div>
+        <div class="paper" id="paper-39">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-39" data-paper-data='{"title": "Vanishing of Schubert coefficients in probabilistic polynomial time", "author": "Igor Pak, Colleen Robichaux", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2509.16467", "summary": "arXiv:2509.16467v2 Announce Type: replace-cross \nAbstract: The Schubert vanishing problem asks whether Schubert structure constants are zero. We give a complete solution of the problem from an algorithmic point of view, by showing that Schubert vanishing can be decided in probabilistic polynomial time.", "number": 39, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#39</span>
+                <a href="https://arxiv.org/abs/2509.16467" target="_blank">Vanishing of Schubert coefficients in probabilistic polynomial time</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Igor Pak, Colleen Robichaux</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2509.16467" target="_blank">https://arxiv.org/abs/2509.16467</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                The Schubert vanishing problem asks whether Schubert structure constants are zero. We give a complete solution of the problem from an algorithmic point of view, by showing that Schubert vanishing can be decided in probabilistic polynomial time.
+            </div>
+        </div>
+        <div class="paper" id="paper-40">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-40" data-paper-data='{"title": "E-Strings and Four-Manifolds", "author": "Du Pei, David H. Wu", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2511.11807", "summary": "arXiv:2511.11807v3 Announce Type: replace-cross \nAbstract: We investigate the physics of the E-string theory and its compactifications as well as their applications to four-dimensional topology. In particular, we compute the partition function of the topologically twisted theory on $M_4\\times T^2$, where $M_4$ is a four-manifold. In a range of examples, we verify that this partition function, as a $q$-series, 1) has integral coefficients, 2) is modular, and 3) can be lifted to a topological modular form (TMF). Remarkably, the E-string theory \"knows\" about various subtle aspects of the world of smooth 4-manifolds, as the TMF-condition of the partition function is contingent on a collection of properties of 4-manifolds and their Seiberg-Witten invariants, including, notably, the simple-type conjecture.", "number": 40, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#40</span>
+                <a href="https://arxiv.org/abs/2511.11807" target="_blank">E-Strings and Four-Manifolds</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Du Pei, David H. Wu</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2511.11807" target="_blank">https://arxiv.org/abs/2511.11807</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We investigate the physics of the E-string theory and its compactifications as well as their applications to four-dimensional topology. In particular, we compute the partition function of the topologically twisted theory on $M_4\times T^2$, where $M_4$ is a four-manifold. In a range of examples, we verify that this partition function, as a $q$-series, 1) has integral coefficients, 2) is modular, and 3) can be lifted to a topological modular form (TMF). Remarkably, the E-string theory "knows" about various subtle aspects of the world of smooth 4-manifolds, as the TMF-condition of the partition function is contingent on a collection of properties of 4-manifolds and their Seiberg-Witten invariants, including, notably, the simple-type conjecture.
+            </div>
+        </div>
+        <div class="paper" id="paper-41">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-41" data-paper-data='{"title": "An effective van der Corput-type method in higher dimensions", "author": "Shaozhen Xu", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2511.19922", "summary": "arXiv:2511.19922v3 Announce Type: replace-cross \nAbstract: Using the birational map between a smooth toric variety (adapted to the phase function of the oscillatory integral) and $\\mathbb{R}^n\\textbackslash\\{0\\}$, we can effectively carry out the van der Corput-type analysis in higher dimensions. This allows us to give an elegant derivation of the leading term in Varchenko's asymptotic expansion \\cite{Var76}. We expect that this observation may have further applications to other problems involving oscillatory integrals.", "number": 41, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#41</span>
+                <a href="https://arxiv.org/abs/2511.19922" target="_blank">An effective van der Corput-type method in higher dimensions</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Shaozhen Xu</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2511.19922" target="_blank">https://arxiv.org/abs/2511.19922</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                Using the birational map between a smooth toric variety (adapted to the phase function of the oscillatory integral) and $\mathbb{R}^n\textbackslash\{0\}$, we can effectively carry out the van der Corput-type analysis in higher dimensions. This allows us to give an elegant derivation of the leading term in Varchenko's asymptotic expansion \cite{Var76}. We expect that this observation may have further applications to other problems involving oscillatory integrals.
+            </div>
+        </div>
+        <div class="paper" id="paper-42">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-42" data-paper-data='{"title": "A New Algebraic Algorithm for LWE", "author": "Luca Campa, Massimo Fumiani, Arnab Roy", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2608.29977", "summary": "arXiv:2608.29977v2 Announce Type: replace-cross \nAbstract: The Learning With Errors (LWE) problem, introduced by Regev in 2005, is central to modern cryptography and post-quantum security. The algorithms to solve the search version of the problem, Search-LWE, can be broadly categorised into algebraic, combinatorial and lattice-based.\n  In this work we propose a new algebraic algorithm for the Search-LWE problem. At a high level, the algorithm combines linear-algebraic techniques with S-polynomial-based methods from Groebner basis computation. We provide a direct complexity analysis of our algorithm, avoiding semi-regularity assumptions and complexity bounds derived from the degree of regularity. Our algorithm achieves a polynomial improvement in complexity over prior results that use Groebner basis methods to solve Search-LWE.", "number": 42, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#42</span>
+                <a href="https://arxiv.org/abs/2608.29977" target="_blank">A New Algebraic Algorithm for LWE</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> Luca Campa, Massimo Fumiani, Arnab Roy</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2608.29977" target="_blank">https://arxiv.org/abs/2608.29977</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                The Learning With Errors (LWE) problem, introduced by Regev in 2005, is central to modern cryptography and post-quantum security. The algorithms to solve the search version of the problem, Search-LWE, can be broadly categorised into algebraic, combinatorial and lattice-based.
+  In this work we propose a new algebraic algorithm for the Search-LWE problem. At a high level, the algorithm combines linear-algebraic techniques with S-polynomial-based methods from Groebner basis computation. We provide a direct complexity analysis of our algorithm, avoiding semi-regularity assumptions and complexity bounds derived from the degree of regularity. Our algorithm achieves a polynomial improvement in complexity over prior results that use Groebner basis methods to solve Search-LWE.
+            </div>
+        </div>
+        <div class="paper" id="paper-43">
+            <input type="checkbox" class="paper-checkbox" data-paper-id="paper-43" data-paper-data='{"title": "Progress on the Stable Fields Conjecture", "author": "G Conant, J Freitag, C Terry, J Ye", "published": "Fri, 04 Dec 2026 00:00:00 -0500", "link": "https://arxiv.org/abs/2611.31356", "summary": "arXiv:2611.31356v2 Announce Type: replace-cross \nAbstract: We prove that every infinite stable field of positive characteristic is separably closed. We also show that the field $\\mathbb{C}(t)$ has the strict order property (hence is unstable). The latter result was independently obtained by Dembner and Franklin. Using techniques similar to those in the proof of the first result, we also show that stable Lefschetz fields are algebraically closed, and we prove Podewski's conjecture for minimal bounded fields.", "number": 43, "labels": []}' onchange="updateSelectedCount(); syncTitleCheckbox(this)" style="display: none;">
+            <div class="paper-title">
+                <span style="color: #7f8c8d; font-size: 0.9em; margin-right: 10px;">#43</span>
+                <a href="https://arxiv.org/abs/2611.31356" target="_blank">Progress on the Stable Fields Conjecture</a>
+            </div>
+            
+            <div class="paper-meta">
+                <div class="paper-author"><strong>著者:</strong> G Conant, J Freitag, C Terry, J Ye</div>
+                <div class="paper-date"><strong>公開日:</strong> Fri, 04 Dec 2026 00:00:00 -0500</div>
+                <div class="paper-link"><strong>リンク:</strong> <a href="https://arxiv.org/abs/2611.31356" target="_blank">https://arxiv.org/abs/2611.31356</a></div>
+            </div>
+            <div class="paper-summary">
+                <strong>要約:</strong><br>
+                We prove that every infinite stable field of positive characteristic is separably closed. We also show that the field $\mathbb{C}(t)$ has the strict order property (hence is unstable). The latter result was independently obtained by Dembner and Franklin. Using techniques similar to those in the proof of the first result, we also show that stable Lefschetz fields are algebraically closed, and we prove Podewski's conjecture for minimal bounded fields.
+            </div>
+        </div>
+    </div>
+    
+    <div class="count">
+        生成日時: 2026-12-04 17:47:44
+    </div>
+    
+    <script>
+        // タイトル一覧のチェックボックスと詳細のチェックボックスを同期
+        function syncTitleCheckbox(checkbox) {
+            const paperId = checkbox.getAttribute('data-paper-id');
+            const titleCheckbox = document.querySelector(`.title-checkbox[data-paper-id="${paperId}"]`);
+            if (titleCheckbox) {
+                titleCheckbox.checked = checkbox.checked;
+            }
+        }
+        
+        // タイトル一覧のチェックボックスをクリックしたときの処理
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleCheckboxes = document.querySelectorAll('.title-checkbox');
+            titleCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const paperId = this.getAttribute('data-paper-id');
+                    const paperCheckbox = document.querySelector(`.paper-checkbox[data-paper-id="${paperId}"]`);
+                    if (paperCheckbox) {
+                        paperCheckbox.checked = this.checked;
+                        updateSelectedCount();
+                        // 選択のみ表示モードの場合、表示を更新
+                        if (document.getElementById('showSelectedButton').style.backgroundColor === 'rgb(41, 128, 185)') {
+                            showSelectedOnly();
+                        }
+                    }
+                });
+            });
+            
+            // 初期状態では全て表示
+            document.getElementById('showAllButton').style.backgroundColor = '#2980b9';
+        });
+        
+        // 選択された論文数を更新
+        function updateSelectedCount() {
+            const checkedBoxes = document.querySelectorAll('.paper-checkbox:checked');
+            const count = checkedBoxes.length;
+            document.getElementById('selectedCount').textContent = count + '件選択中';
+        }
+        
+        // 全て選択
+        function selectAll() {
+            document.querySelectorAll('.paper-checkbox, .title-checkbox').forEach(cb => cb.checked = true);
+            updateSelectedCount();
+        }
+        
+        // 全て解除
+        function deselectAll() {
+            document.querySelectorAll('.paper-checkbox, .title-checkbox').forEach(cb => cb.checked = false);
+            updateSelectedCount();
+        }
+        
+        // 全て表示
+        function showAll() {
+            document.querySelectorAll('.paper').forEach(paper => {
+                paper.classList.remove('hidden');
+            });
+            document.getElementById('showAllButton').style.backgroundColor = '#2980b9';
+            document.getElementById('showSelectedButton').style.backgroundColor = '#3498db';
+        }
+        
+        // 選択したもののみ表示
+        function showSelectedOnly() {
+            const checkedBoxes = document.querySelectorAll('.paper-checkbox:checked');
+            const checkedIds = Array.from(checkedBoxes).map(cb => cb.getAttribute('data-paper-id'));
+            
+            if (checkedIds.length === 0) {
+                alert('選択した論文がありません');
+                return;
+            }
+            
+            document.querySelectorAll('.paper').forEach(paper => {
+                const paperId = paper.getAttribute('id');
+                if (checkedIds.includes(paperId)) {
+                    paper.classList.remove('hidden');
+                } else {
+                    paper.classList.add('hidden');
+                }
+            });
+            
+            document.getElementById('showAllButton').style.backgroundColor = '#3498db';
+            document.getElementById('showSelectedButton').style.backgroundColor = '#2980b9';
+        }
+        
+        // チェックボックス変更時に表示を更新
+        document.querySelectorAll('.paper-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateSelectedCount();
+                // 選択のみ表示モードの場合、表示を更新
+                if (document.getElementById('showSelectedButton').style.backgroundColor === 'rgb(41, 128, 185)') {
+                    showSelectedOnly();
+                }
+            });
+        });
+        
+        // 初期化
+        updateSelectedCount();
+    </script>
+</body>
+</html>
